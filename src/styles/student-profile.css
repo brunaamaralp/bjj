@@ -668,3 +668,26 @@ div.student-pay-ledger-row__main {
   padding-top: 12px;
   border-top: 1px solid var(--border-light);
 }
+
+.freeze-quota-counter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.freeze-quota-counter strong {
+  color: var(--text-secondary);
+}
+
+.freeze-quota-counter__warn {
+  font-weight: 700;
+  color: var(--danger);
+}
+
+.freeze-quota-counter--sidebar {
+  margin: -2px 0 10px;
+}

@@ -62,6 +62,8 @@ export {
   minRetroactiveStartYmd,
   freezeDaysRemaining,
   freezeDaysLeftInPeriod,
+  freezeQuotaSummary,
+  MAX_SINGLE_FREEZE_DAYS,
   FREEZE_MAX_DAYS_PER_YEAR,
   FREEZE_MAX_DAYS_SEMESTER,
   FREEZE_LIMIT_ALERT_DAYS_USED,

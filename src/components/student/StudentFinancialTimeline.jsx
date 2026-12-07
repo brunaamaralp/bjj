@@ -15,7 +15,9 @@ import {
   canStartPlanFreeze,
   isFreezeActive,
   activeFreezeReasonFromHistory,
+  enrichStudentFreezeBilling,
 } from '../../lib/planFreeze.js';
+import FreezeQuotaCounter from './FreezeQuotaCounter.jsx';
 import CompactStatusFilter from '../shared/CompactStatusFilter.jsx';
 import EmptyState from '../shared/EmptyState.jsx';
 import {
@@ -371,6 +373,8 @@ function ExtratoTotalsCard({ totals }) {
 
 function SituationHero({
   summary,
+  student,
+  financeConfig,
   freezeActive,
   onRegisterPayment,
   onNewSale,
@@ -446,6 +450,9 @@ function SituationHero({
         >
           Trancar matrícula
         </button>
+      ) : null}
+      {!freezeActive && showFreezeBtn ? (
+        <FreezeQuotaCounter student={student} financeConfig={financeConfig} />
       ) : null}
     </div>
   );
@@ -643,6 +650,8 @@ export default function StudentFinancialTimeline({
     <div className="student-pay-panel">
       <SituationHero
         summary={summary}
+        student={enrichStudentFreezeBilling(student, financeConfig, payments)}
+        financeConfig={financeConfig}
         freezeActive={freezeActive}
         onRegisterPayment={onRegisterPayment}
         onNewSale={onNewSale}

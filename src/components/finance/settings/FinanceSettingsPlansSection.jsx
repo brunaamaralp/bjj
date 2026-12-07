@@ -69,7 +69,7 @@ function PlanListItem({ pl, idx, expanded, onToggle, onUpdate, onRemove, enrollm
             </select>
             <p className="text-small text-muted">
               Usado na cota de trancamento: semestral até 45 dias por ciclo; anual e demais planos
-              até 90 dias. Qualquer plano pode trancar matrícula no perfil.
+              até 120 dias. Qualquer plano pode trancar matrícula no perfil; ao passar do limite, o sistema só avisa.
             </p>
           </div>
           <div className="form-group">

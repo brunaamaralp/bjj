@@ -21,7 +21,7 @@ export default function PlanFreezePanel({
   const daysLeft = freezeDaysLeftInPeriod(student);
   const used = effectiveFreezeDaysUsed(student);
   const projected = projectedFreezeDaysUsed(student);
-  const quotaMax = freezeQuotaMaxDays(student) || 90;
+  const quotaMax = freezeQuotaMaxDays(student);
 
   return (
     <div

@@ -7,6 +7,7 @@ import {
   isSemesterPlanStudent,
   resolveFreezePlanKind,
   canStartPlanFreeze,
+  freezeQuotaSummary,
   freezeQuotaMaxDays,
   freezeLimitAlertDays,
   freezePeriodDays,
@@ -87,7 +88,7 @@ describe('planFreezeCore (validação e cota)', () => {
     expect(r.ok).toBe(true);
   });
 
-  it('rejects semester freeze above 45-day quota', () => {
+  it('allows semester freeze above 45-day quota with overQuota warning', () => {
     const today = new Date('2026-05-18T12:00:00');
     const student = {
       plan: 'Semestral',
@@ -102,9 +103,10 @@ describe('planFreezeCore (validação e cota)', () => {
       student,
       today,
     });
-    expect(r.ok).toBe(false);
-    expect(String(r.error || '')).toMatch(/Disponível: 5/);
-    expect(String(r.error || '')).toMatch(/45/);
+    expect(r.ok).toBe(true);
+    expect(r.overQuota).toBe(true);
+    expect(r.maxDays).toBe(45);
+    expect(r.projectedUsed).toBe(50);
   });
 
   it('resets semester used days on new 182-day cycle', () => {
@@ -200,12 +202,12 @@ describe('planFreezeCore (validação e cota)', () => {
     expect(minStart).toBe(planYearStartYmd('2024-01-15', today));
   });
 
-  it('rejects when exceeding 90 days quota', () => {
+  it('allows freeze beyond 120-day quota with overQuota warning', () => {
     const today = new Date('2026-05-18T12:00:00');
     const student = {
       plan: 'Anual',
       enrollmentDate: '2024-01-15',
-      freeze_days_used: 85,
+      freeze_days_used: 115,
       freeze_quota_year: planYearStartYmd('2024-01-15', today),
     };
     const r = validateFreezeRequest({
@@ -215,8 +217,10 @@ describe('planFreezeCore (validação e cota)', () => {
       student,
       today,
     });
-    expect(r.ok).toBe(false);
-    expect(String(r.error || '')).toMatch(/Disponível: 5/);
+    expect(r.ok).toBe(true);
+    expect(r.overQuota).toBe(true);
+    expect(r.maxDays).toBe(120);
+    expect(r.projectedUsed).toBe(125);
   });
 
   it('accepts indefinite freeze without end date', () => {
@@ -234,12 +238,12 @@ describe('planFreezeCore (validação e cota)', () => {
     expect(r.days).toBeNull();
   });
 
-  it('rejects indefinite when quota exhausted', () => {
+  it('allows indefinite when quota exhausted, flagging overQuota', () => {
     const today = new Date('2026-05-18T12:00:00');
     const student = {
       plan: 'Anual',
       enrollmentDate: '2024-01-15',
-      freeze_days_used: 90,
+      freeze_days_used: 120,
       freeze_quota_year: planYearStartYmd('2024-01-15', today),
     };
     const r = validateFreezeRequest({
@@ -248,15 +252,16 @@ describe('planFreezeCore (validação e cota)', () => {
       today,
       indefinite: true,
     });
-    expect(r.ok).toBe(false);
+    expect(r.ok).toBe(true);
+    expect(r.overQuota).toBe(true);
   });
 
-  it('rejects retroactive indefinite when elapsed exceeds remaining quota', () => {
+  it('flags retroactive indefinite when elapsed exceeds remaining quota', () => {
     const today = new Date('2026-05-18T12:00:00');
     const student = {
       plan: 'Anual',
       enrollmentDate: '2024-01-15',
-      freeze_days_used: 85,
+      freeze_days_used: 116,
       freeze_quota_year: planYearStartYmd('2024-01-15', today),
     };
     const r = validateFreezeRequest({
@@ -265,8 +270,9 @@ describe('planFreezeCore (validação e cota)', () => {
       today,
       indefinite: true,
     });
-    expect(r.ok).toBe(false);
-    expect(String(r.error || '')).toMatch(/Restam apenas 5/);
+    expect(r.ok).toBe(true);
+    expect(r.overQuota).toBe(true);
+    expect(r.projectedUsed).toBe(121);
   });
 
   it('projectedFreezeDaysUsed includes indefinite elapsed days', () => {
@@ -362,5 +368,34 @@ describe('isStudentFreezeCacheCoveringMonth', () => {
   it('cache legado sem datas preserva comportamento (frozen)', () => {
     const student = { freeze_status: 'active' };
     expect(isStudentFreezeCacheCoveringMonth(student, '2026-01')).toBe(true);
+  });
+
+  it('canStartPlanFreeze keeps button visible when quota is exhausted', () => {
+    const today = new Date('2026-05-18T12:00:00');
+    const student = {
+      plan: 'Anual',
+      enrollmentDate: '2024-01-15',
+      freeze_days_used: 173,
+      freeze_quota_year: planYearStartYmd('2024-01-15', today),
+    };
+    expect(canStartPlanFreeze(student, null, today)).toBe(true);
+    expect(canStartPlanFreeze({ ...student, freeze_status: 'active' }, null, today)).toBe(false);
+  });
+
+  it('freezeQuotaSummary reports used, max and excess', () => {
+    const today = new Date('2026-05-18T12:00:00');
+    const student = {
+      plan: 'Anual',
+      enrollmentDate: '2024-01-15',
+      freeze_days_used: 130,
+      freeze_quota_year: planYearStartYmd('2024-01-15', today),
+    };
+    expect(freezeQuotaSummary(student, today)).toEqual({
+      used: 130,
+      max: 120,
+      remaining: 0,
+      exceeded: true,
+      excess: 10,
+    });
   });
 });

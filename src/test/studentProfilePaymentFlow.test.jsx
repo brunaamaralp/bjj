@@ -413,6 +413,8 @@ vi.mock('../lib/planFreeze.js', () => ({
   canStartPlanFreeze: () => true,
   isFreezeActive: () => false,
   activeFreezeReasonFromHistory: () => '',
+  enrichStudentFreezeBilling: (student) => student,
+  freezeQuotaSummary: () => ({ used: 0, max: 120, remaining: 120, exceeded: false, excess: 0 }),
 }));
 
 vi.mock('../lib/appwrite', () => ({

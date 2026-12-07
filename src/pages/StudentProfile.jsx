@@ -22,6 +22,7 @@ import {
 import StudentContractsSection from '../components/student/StudentContractsSection.jsx';
 import StudentContractHeaderChip from '../components/student/StudentContractHeaderChip.jsx';
 import PlanFreezeModal from '../components/student/PlanFreezeModal.jsx';
+import FreezeQuotaCounter from '../components/student/FreezeQuotaCounter.jsx';
 import HistoricalCoverageModal from '../components/student/HistoricalCoverageModal.jsx';
 import {
     startPlanFreeze,
@@ -30,6 +31,7 @@ import {
     formatFreezeDateBr,
     canStartPlanFreeze,
     isFreezeActive,
+    enrichStudentFreezeBilling,
     activeFreezeReasonFromHistory,
     snapshotPlanBillingFromCatalog,
 } from '../lib/planFreeze.js';
@@ -2550,11 +2552,14 @@ export default function StudentProfile() {
                         >
                             <PauseCircle size={16} /> Trancar matrícula
                         </button>
-                    ) : (
-                        <p style={{ margin: '0 0 8px', fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.4 }}>
-                            Cota de trancamento esgotada neste ciclo (até 90 dias; planos semestrais até 45).
-                        </p>
-                    )}
+                    ) : null}
+                    {!isFreezeActive(student) ? (
+                        <FreezeQuotaCounter
+                            student={enrichStudentFreezeBilling(student, financeConfig, payments)}
+                            financeConfig={financeConfig}
+                            className="freeze-quota-counter--sidebar"
+                        />
+                    ) : null}
                 </>
             ) : isInactiveStudent(student) ? (
                 <>

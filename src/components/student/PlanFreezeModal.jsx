@@ -14,6 +14,7 @@ import {
   enrichStudentFreezeBilling,
   toYmd,
   formatFreezeDateBr,
+  MAX_SINGLE_FREEZE_DAYS,
 } from '../../lib/planFreeze.js';
 
 function todayYmd() {
@@ -29,7 +30,7 @@ function PlanFreezeModalForm({
   daysAvailable,
 }) {
   const initialStart = todayYmd();
-  const initialDuration = Math.min(30, Math.max(1, daysAvailable || 1));
+  const initialDuration = daysAvailable >= 1 ? Math.min(30, daysAvailable) : 30;
   const [startYmd, setStartYmd] = useState(initialStart);
   const [endYmd, setEndYmd] = useState(() => computeReturnYmd(initialStart, initialDuration));
   const [durationDays, setDurationDays] = useState(initialDuration);
@@ -39,7 +40,7 @@ function PlanFreezeModalForm({
   const [error, setError] = useState('');
 
   const daysUsed = effectiveFreezeDaysUsed(student);
-  const quotaMax = freezeQuotaMaxDays(student) || daysAvailable || 90;
+  const quotaMax = freezeQuotaMaxDays(student);
   const minStartYmd = minRetroactiveStartYmd(student);
   const isOther = String(selectedReason || '').trim().toLowerCase() === 'outro';
   const resolvedReason = isOther ? otherReason.trim() : String(selectedReason || '').trim();
@@ -91,10 +92,10 @@ function PlanFreezeModalForm({
       if (!indefinite) setEndYmd(computeReturnYmd(startYmd, 1));
       return;
     }
-    if (n > daysAvailable) {
-      setDurationDays(daysAvailable);
-      if (!indefinite) setEndYmd(computeReturnYmd(startYmd, daysAvailable));
-      setError(`Limite de ${quotaMax} dias atingido. Disponível: ${daysAvailable} dias.`);
+    if (n > MAX_SINGLE_FREEZE_DAYS) {
+      setDurationDays(MAX_SINGLE_FREEZE_DAYS);
+      if (!indefinite) setEndYmd(computeReturnYmd(startYmd, MAX_SINGLE_FREEZE_DAYS));
+      setError(`A duração máxima de um trancamento é ${MAX_SINGLE_FREEZE_DAYS} dias.`);
       return;
     }
     const next = Math.trunc(n);
@@ -132,7 +133,7 @@ function PlanFreezeModalForm({
     : '—';
 
   const canSubmit =
-    !busy && daysAvailable >= 1 && resolvedReason && validation.ok && (!isOther || otherReason.trim());
+    !busy && resolvedReason && validation.ok && (!isOther || otherReason.trim());
 
   return (
     <ModalShell
@@ -213,7 +214,7 @@ function PlanFreezeModalForm({
                   type="number"
                   className="form-input"
                   min={1}
-                  max={daysAvailable}
+                  max={MAX_SINGLE_FREEZE_DAYS}
                   value={durationDays}
                   onChange={(e) => handleDurationChange(e.target.value)}
                   disabled={busy}
@@ -226,7 +227,7 @@ function PlanFreezeModalForm({
         <p style={{ fontSize: 13, color: 'var(--text-secondary)', margin: '0 0 12px' }}>
           Dias utilizados neste ciclo: <strong>{daysUsed}</strong> de {quotaMax}
           <br />
-          Dias disponíveis: <strong>{daysAvailable}</strong> dias
+          Dias disponíveis na cota: <strong>{daysAvailable}</strong> dias
           {retroactiveDays > 0 ? (
             <>
               <br />
@@ -236,6 +237,25 @@ function PlanFreezeModalForm({
             </>
           ) : null}
         </p>
+
+        {validation.ok && validation.overQuota ? (
+          <p
+            role="status"
+            style={{
+              fontSize: 12,
+              color: 'var(--danger)',
+              background: 'var(--danger-light)',
+              padding: '10px 12px',
+              borderRadius: 8,
+              margin: '0 0 12px',
+              lineHeight: 1.45,
+            }}
+          >
+            {indefinite
+              ? `Este aluno já soma ${validation.projectedUsed} dias de trancamento neste ciclo, acima do limite de ${quotaMax}. Você pode confirmar mesmo assim.`
+              : `Com este trancamento, o aluno passa a somar ${validation.projectedUsed} dias neste ciclo, ${validation.projectedUsed - quotaMax} acima do limite de ${quotaMax}. Você pode confirmar mesmo assim.`}
+          </p>
+        ) : null}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 14 }}>
           <span className="info-mini-label" style={{ alignSelf: 'flex-start' }}>
