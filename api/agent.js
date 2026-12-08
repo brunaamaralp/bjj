@@ -1,7 +1,8 @@
 /**
  * Hub do agente e rotas administrativas (Vercel Hobby).
  * Sub-rotas: process, respond, ai-prompt, nl-action, inventory-adjust/query,
- * import-finance, import-finance-tx, import-bank-statement, academy-create, team-members, whatsapp-templates, academy-settings.
+ * import-finance, import-finance-tx, import-bank-statement, academy-create, team-members, whatsapp-templates, academy-settings,
+ * mcp (conector somente leitura para o Claude — ver docs/mcp-connector.md).
  * Import assistido de produtos (`ai_import_products`) permanece em api/leads.js (limite Hobby).
  */
 import { Client, Databases } from 'node-appwrite';
@@ -31,6 +32,7 @@ import pagbankSetupHandler from '../lib/server/pagbankSetupHandler.js';
 import pagbankPortalTokenHandler from '../lib/server/pagbankPortalTokenHandler.js';
 import pagbankPortalInfoHandler from '../lib/server/pagbankPortalInfoHandler.js';
 import pagbankManageHandler from '../lib/server/pagbankManageHandler.js';
+import mcpHandler from '../lib/server/mcp/mcpHandler.js';
 
 const ENDPOINT = process.env.APPWRITE_ENDPOINT || process.env.VITE_APPWRITE_ENDPOINT || 'https://sfo.cloud.appwrite.io/v1';
 const PROJECT_ID =
@@ -57,6 +59,7 @@ export default async function handler(req, res) {
     const route = query.route || query.action || (Array.isArray(query.slug) ? query.slug?.[0] : query.slug);
     const url = String(req?.url || '');
 
+    if (route === 'mcp') return mcpHandler(req, res);
     if (route === 'process' || url.includes('/process')) return processHandler(req, res);
     if (route === 'respond' || url.includes('/respond')) return respondHandler(req, res);
     if (route === 'ai-prompt' || url.includes('/ai-prompt')) return aiPromptHandler(req, res);

@@ -25,6 +25,8 @@
   "rewrites": [
     { "source": "/api/billing/:action(.*)", "destination": "/api/billing.js?action=$1" },
     { "source": "/api/agent/:action(.*)", "destination": "/api/agent.js?action=$1" },
+    { "source": "/api/mcp", "destination": "/api/agent.js?route=mcp" },
+    { "source": "/api/mcp/:token", "destination": "/api/agent.js?route=mcp&token=$1" },
     { "source": "/api/settings/ai-prompt", "destination": "/api/agent.js?route=ai-prompt" },
     { "source": "/api/settings/prompt-preview", "destination": "/api/agent.js?route=prompt-preview" },
     { "source": "/api/generate-prompt", "destination": "/api/agent.js?route=generate-prompt" },
@@ -102,7 +104,7 @@
     { "source": "/api/bookings/checkin", "destination": "/api/leads.js?route=bookings&action=checkin" },
     { "source": "/api/academy/whatsapp-templates", "destination": "/api/agent.js?route=whatsapp-templates" },
 
-    { "source": "/((?!api/|assets/|sw\\.js|workbox-|manifest\\.webmanifest|favicon-|apple-touch-icon|navi-icon|pwa-).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|\\.well-known/|assets/|sw\\.js|workbox-|manifest\\.webmanifest|favicon-|apple-touch-icon|navi-icon|pwa-).*)", "destination": "/index.html" }
   ],
   "crons": [
     {
