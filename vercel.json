@@ -25,6 +25,8 @@
   "rewrites": [
     { "source": "/api/billing/:action(.*)", "destination": "/api/billing.js?action=$1" },
     { "source": "/api/agent/:action(.*)", "destination": "/api/agent.js?action=$1" },
+    { "source": "/api/mcp", "destination": "/api/agent.js?route=mcp" },
+    { "source": "/api/mcp/:token", "destination": "/api/agent.js?route=mcp&token=$1" },
     { "source": "/api/settings/ai-prompt", "destination": "/api/agent.js?route=ai-prompt" },
     { "source": "/api/settings/prompt-preview", "destination": "/api/agent.js?route=prompt-preview" },
     { "source": "/api/generate-prompt", "destination": "/api/agent.js?route=generate-prompt" },
