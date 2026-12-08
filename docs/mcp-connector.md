@@ -21,7 +21,7 @@ Nenhuma ferramenta escreve no banco. As consultas sempre filtram pela academia l
 
 | Variável | Obrigatória | Descrição |
 |----------|-------------|-----------|
-| `NAVE_MCP_TOKENS` | sim | JSON `{ "<token>": "<academyId>" }`. Token com 32+ caracteres. Sem a variável, toda chamada recebe 401. |
+| `NAVE_MCP_TOKENS` | sim | JSON `{ "<token>": "<academyId>" }`. Token com 32+ caracteres. Sem a variável, toda chamada recebe 403. |
 | `NAVE_MCP_TZ_OFFSET` | não | Fuso das datas (padrão `-03:00`). |
 | `NAVE_APP_URL` | não | Ex.: `https://www.navefit.com`. Quando definida, cada pessoa vem com `link` para `/lead/<id>`. |
 
@@ -33,6 +33,17 @@ Também usa as variáveis Appwrite já existentes (`APPWRITE_API_KEY`, `VITE_APP
 2. Na Vercel, em **Settings → Environment Variables**, crie (ou edite) `NAVE_MCP_TOKENS` em Production com `{"<token>":"<academyId>"}` e faça redeploy.
 3. No Claude, em **Configurações → Conectores → Adicionar conector personalizado**, use a URL `https://www.navefit.com/api/mcp/<token>`.
 4. Teste pedindo ao Claude: "Quais follow-ups estão pendentes hoje?".
+
+### Erro "Não foi possível fazer o registro no serviço de login"
+
+O Claude mostra esse erro quando a URL não responde como um servidor MCP sem login (404, 401 ou página HTML) e ele tenta OAuth. Confira:
+
+1. O PR com a rota `/api/mcp` está em produção (merge + deploy).
+2. `NAVE_MCP_TOKENS` existe no ambiente **Production** e houve redeploy depois de criá-la.
+3. O token da URL é exatamente o da variável (sem espaços, aspas ou `<>`).
+4. Teste: `curl -X POST -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"ping"}' https://www.navefit.com/api/mcp/<token>` deve responder `{"jsonrpc":"2.0","id":1,"result":{}}`. 403 = token errado/variável ausente; 404 = rota não publicada.
+
+Depois de corrigir, remova o conector no Claude e adicione de novo.
 
 Para revogar, remova o token de `NAVE_MCP_TOKENS` e faça redeploy.
 
