@@ -60,6 +60,10 @@ export default async function handler(req, res) {
     const url = String(req?.url || '');
 
     if (route === 'mcp') return mcpHandler(req, res);
+    if (route === 'catraca_push' || route === 'catraca_result' || route === 'catraca_monitor') {
+      const { catracaRouteHandler } = await import('../lib/server/catracaHandlers.js');
+      return catracaRouteHandler(req, res, route);
+    }
     if (route === 'process' || url.includes('/process')) return processHandler(req, res);
     if (route === 'respond' || url.includes('/respond')) return respondHandler(req, res);
     if (route === 'ai-prompt' || url.includes('/ai-prompt')) return aiPromptHandler(req, res);

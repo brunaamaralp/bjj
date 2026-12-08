@@ -106,6 +106,16 @@ app.post('/controlid/test-image', (req, res) => controlidTestImageHandler(req, r
 app.get('/controlid/attendance', (req, res) => controlidAttendanceHandler(req, res));
 app.post('/controlid/sync-all', (req, res) => controlidSyncAllHandler(req, res));
 
+// Catraca Control iD em modo Push + Monitor (mesmos handlers do Vercel, para teste local).
+async function catracaLocal(route, req, res) {
+  const { catracaRouteHandler } = await import('../lib/server/catracaHandlers.js');
+  req.query = { ...req.query, token: req.params.token, ...(req.params.tipo ? { tipo: req.params.tipo } : {}) };
+  return catracaRouteHandler(req, res, route);
+}
+app.get('/api/catraca/:token/push', (req, res) => catracaLocal('catraca_push', req, res));
+app.post('/api/catraca/:token/result', (req, res) => catracaLocal('catraca_result', req, res));
+app.post('/api/catraca/:token/notifications/:tipo', (req, res) => catracaLocal('catraca_monitor', req, res));
+
 const ENDPOINT = process.env.APPWRITE_ENDPOINT || process.env.VITE_APPWRITE_ENDPOINT || 'https://sfo.cloud.appwrite.io/v1';
 const PROJECT_ID = process.env.APPWRITE_PROJECT_ID || process.env.VITE_APPWRITE_PROJECT || process.env.VITE_APPWRITE_PROJECT_ID || '';
 const API_KEY = process.env.APPWRITE_API_KEY || '';
