@@ -26,6 +26,11 @@ scripts/*
 !scripts/ensure-academy-attrs.mjs
 !scripts/ensure-student-belt-history-attrs.mjs
 !scripts/provision-task-templates-schema.mjs
+!scripts/provision-catraca-schema.mjs
+!scripts/catraca-cadastrar.mjs
+!scripts/catraca-enfileirar.mjs
+!scripts/catraca-configurar.mjs
+!scripts/catraca-simular.sh
 !scripts/ensure-lead-payment-attrs.js
 !scripts/provision-bank-reconciliation-schema.mjs
 !scripts/provision-finance-recurrence-schema.mjs
