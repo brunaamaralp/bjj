@@ -30,7 +30,7 @@ Também usa as variáveis Appwrite já existentes (`APPWRITE_API_KEY`, `VITE_APP
 ## Como ligar para uma academia
 
 1. Gere um token: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
-2. Na Vercel, em **Settings → Environment Variables**, crie (ou edite) `NAVE_MCP_TOKENS` em Production com `{"<token>":"<academyId>"}` e faça redeploy.
+2. Na Vercel, em **Settings → Environment Variables**, crie (ou edite) `NAVE_MCP_TOKENS` em Production com `{"<token>":"<academyId>"}` e faça redeploy. Variáveis novas só valem em deploys feitos depois de criadas.
 3. No Claude, em **Configurações → Conectores → Adicionar conector personalizado**, use a URL `https://www.navefit.com/api/mcp/<token>`.
 4. Teste pedindo ao Claude: "Quais follow-ups estão pendentes hoje?".
 
