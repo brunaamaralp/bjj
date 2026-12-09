@@ -74,3 +74,17 @@ describe('formatControlIdLastSync', () => {
     expect(out).toContain('às');
   });
 });
+
+describe('controlidSettings modo push/relay', () => {
+  it('padrão é relay e valores inválidos voltam para relay', () => {
+    expect(readControlIdConfig(null).modo).toBe('relay');
+    expect(readControlIdConfig({ controlid: { modo: 'xpto' } }).modo).toBe('relay');
+    expect(readControlIdConfig({ controlid: { modo: 'push' } }).modo).toBe('push');
+  });
+
+  it('merge preserva modo e campos push quando não informados', () => {
+    const base = { controlid: { modo: 'push', push_bloqueio_metodo: 'user_groups', push_group_id: 3 } };
+    const out = mergeControlIdIntoSettings(base, { entry_cooldown_minutes: 10 });
+    expect(out.controlid).toMatchObject({ modo: 'push', push_bloqueio_metodo: 'user_groups', push_group_id: 3 });
+  });
+});
