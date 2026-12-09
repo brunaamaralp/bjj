@@ -65,8 +65,12 @@ e `idx_academy_device`.
 - **Push**: atualiza `ultimo_contato` (no máximo 1 gravação a cada `CATRACA_CONTATO_THROTTLE_SEC`, padrão 30;
   use 0 só em teste), devolve comandos `enviado` vencidos para a fila, entrega o próximo `pendente` e marca
   `enviado` com o `uuid` da catraca. Sem comando → `200` com corpo vazio.
-- **Result**: localiza pelo `uuid` (e `transactionid` em lote) dentro da própria catraca; `response` →
-  `concluido`, `error` → `erro`. Resposta vazia.
+- **Result**: localiza pelo `uuid` (corpo ou query string; `transactionid` em lote) dentro da própria
+  catraca; `response` → `concluido`, `error` → `erro`. Resposta vazia. Na iDBlock real o `/result` chegou
+  **sem `uuid` no corpo**: sem uuid reconhecível, fecha o único comando `enviado` da catraca (log
+  `result_sem_uuid_fallback`, com os nomes dos campos recebidos). Com mais de um `enviado`, não fecha nada.
+- **Horário dos eventos**: a catraca manda `time` como hora local marcada como UTC. O Nave converte com
+  `CATRACA_DEVICE_UTC_OFFSET_MIN` (padrão -180, Brasília). Mantenha o relógio da catraca certo (NTP).
 - **Timeout**: `enviado` sem result há mais de `CATRACA_RESULT_TIMEOUT_SEC` (120) volta a `pendente`; depois
   de `CATRACA_MAX_TENTATIVAS` (3) envios vira `erro` com `{"erro":"timeout"}`. Sem cron: roda a cada `/push`.
 - **Lote**: `CATRACA_PUSH_BATCH_MAX` (padrão 1 = comando simples). Acima de 1 usa `transactions`.
@@ -205,6 +209,7 @@ Os pontos abaixo seguem o contrato informado e as notas da versão anterior; est
 
 - Se `users.end_time` no passado bloqueia no iDBlock e se `end_time: 0` desliga a validade (roteiro, passo 7).
 - Corpo de `create_objects`/`destroy_objects` para `user_groups`.
+- Onde vem o `uuid` no `POST /result` (corpo chegou sem ele; ver log `result_sem_uuid_fallback`).
 - Se todos os eventos do Monitor trazem `device_id` no corpo (sem ele, o evento é ignorado com log `monitor_sem_device_id`).
 - Em qual requisição chega `transactions_results` (por isso o lote fica desligado por padrão).
 - Se `cards.id` pode ser omitido no `create_objects`, e como enviar `cards.value` acima de 2^53.
