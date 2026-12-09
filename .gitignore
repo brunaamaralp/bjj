@@ -29,6 +29,7 @@ scripts/*
 !scripts/provision-catraca-schema.mjs
 !scripts/catraca-aprovar.mjs
 !scripts/catraca-enfileirar.mjs
+!scripts/catraca-vincular-alunos.mjs
 !scripts/catraca-configurar.bat
 !scripts/catraca-restaurar.bat
 !scripts/catraca-simular.sh
