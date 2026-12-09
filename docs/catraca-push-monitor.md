@@ -118,6 +118,26 @@ plan-freeze) e desligamento do aluno.
 
 > **Antes de ligar em produção**, rode o passo "Teste do end_time" do roteiro abaixo.
 
+## Presença, liberação pela tela e vínculo de alunos (modo push)
+
+- **Presença:** cada `access_logs` com `event = 7` (acesso concedido) e `user_id > 0` que chega pelo Monitor
+  vira presença em `attendance`, com a mesma regra do relay (inadimplência, cooldown, aula). O processamento
+  roda depois da resposta à catraca (`waitUntil`). `device_log_id = push:<deviceId>:<id do log>` evita duplicar.
+  O aluno é achado por `controlid_user_id` ou `device_id` (campo legado). Log: `presenca_processada`.
+- **Painel da recepção / toasts:** `GET /api/control-id/monitor` no modo push devolve as presenças gravadas
+  pela catraca nos últimos 30 s (não chama mais o relay).
+- **Liberar pela tela:** `POST /api/control-id/release` no modo push enfileira `liberarGiro` em cada catraca
+  ativa da academia. Sentido: `settings.controlid.push_sentido_liberacao` (`clockwise` | `anticlockwise` |
+  `both`, padrão `both`).
+- **Vínculo:** alunos cadastrados direto na catraca têm ids curtos (1, 2, 3…) sem ligação com o Nave.
+  `scripts/catraca-vincular-alunos.mjs` pede a lista à catraca (`load_objects` users) e cruza pelo nome:
+  exato, abreviado (nome + sobrenome contidos) ou só primeiro nome (exige `--confirmar-primeiro-nome`).
+  Sem `--aplicar` não grava nada. Casos ambíguos: `--manual <studentId>=<userId>`. Um 2º cadastro da
+  mesma pessoa vai em `device_id`.
+
+Códigos de `access_logs.event` observados na iDBlock (TODO: confirmar na doc): 7 = acesso concedido,
+10 = liberação remota, 13 = desistência do giro.
+
 ## Cloudflare Worker (passo a passo)
 
 1. **Worker**: Cloudflare → Workers & Pages → Create → Worker `catraca-nave`. Cole
