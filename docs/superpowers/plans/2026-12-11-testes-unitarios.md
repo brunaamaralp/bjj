@@ -6,7 +6,7 @@
 
 **Stack:** Vitest 4 + Testing Library (já instalados). Appwrite, Zapster e Claude ficam sempre simulados (mock). Nenhum teste acessa serviço real.
 
-**Status:** Fases 0 e 2 concluídas; Fase 1 concluída exceto o kit de mocks (item 4, junto com os primeiros testes de handler). Pendentes: R1 (P7) e o teste GBLP (P2). Suíte: 539 arquivos, 3.530 testes, 3.528 passam, 1 falha (R1), 1 pulado (GBLP).
+**Status:** Fase 3 (Financeiro) iniciada: lote 1 do catálogo (Mensalidades, 23 regras) aguardando validação em [docs/harness/regras-financeiro.md](../../harness/regras-financeiro.md). Fases 0 e 2 concluídas; Fase 1 concluída exceto o kit de mocks (item 4, junto com os primeiros testes de handler). Pendentes: R1 (P7) e o teste GBLP (P2). Suíte: 539 arquivos, 3.530 testes, 3.528 passam, 1 falha (R1), 1 pulado (GBLP).
 
 ---
 
