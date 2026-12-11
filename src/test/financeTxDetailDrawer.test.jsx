@@ -80,9 +80,16 @@ describe('FinanceTxDetailDrawer', () => {
     renderDrawer();
     expect(screen.getByRole('heading', { name: /Detalhes do lançamento/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Maria Souza' })).toBeInTheDocument();
-    expect(screen.getByText('Liquidado')).toBeInTheDocument();
+    // Entrada liquidada aparece como "Recebido" (antes era "Liquidado").
+    expect(screen.getByText('Recebido')).toBeInTheDocument();
     expect(screen.getByText('Mensalidades')).toBeInTheDocument();
     expect(screen.getByTestId('tx-row-actions')).toBeInTheDocument();
+  });
+
+  it('saída liquidada aparece como "Pago"', () => {
+    renderDrawer({ tx: { ...baseTx, direction: 'out' } });
+    expect(screen.getByText('Pago')).toBeInTheDocument();
+    expect(screen.queryByText('Recebido')).not.toBeInTheDocument();
   });
 
   it('shows orphan fallback without link when lead missing', () => {

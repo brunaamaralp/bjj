@@ -6,6 +6,8 @@
 
 **Stack:** Vitest 4 + Testing Library (já instalados). Appwrite, Zapster e Claude ficam sempre simulados (mock). Nenhum teste acessa serviço real.
 
+**Status:** Fase 0 concluída, exceto R1 (aguarda definição da regra) e o teste GBLP (aguarda P2). Suíte: 3.530 testes, 3.528 passam, 1 falha (R1), 1 pulado (GBLP).
+
 ---
 
 ## 1. Decisões registradas
@@ -72,15 +74,27 @@ Rodado isoladamente e com `TZ=America/Sao_Paulo`, para separar o que é ambiente
 | `tests/integration/financeClosingData.test.js` › "CASH_CLOSING_COL vazio → retorna null" | Corpo vazio (marcador) | Implementar |
 | `tests/unit/finance/gblpCascadeJun2026.test.js` | Depende de um arquivo de dados reais e de um script (`scripts/snapshot-cascade-gblp.mjs`) que **não existem** no repositório | Depende de P2 (dados reais): recriar ou remover |
 
+### 3.4 Decisões (2026-12-11)
+
+| Id | Decisão | Feito |
+|---|---|---|
+| R1 | **Esperado: falta R$200** (código atual dá R$100). Conflita com a correção `c4bf41a` (teto pelo preço com desconto, para não marcar como parcial quem pagou o valor com desconto). Regra exata pendente: ver § 8, P7 | Pendente |
+| R2 | Código certo: "Recebido" / "Pago" | Teste atualizado + caso de saída |
+| R3 | Código certo: "Isento" sempre na lista | Testes atualizados (e asserção de `allowClientFallback: false` que estava escondida) |
+| R4 | Código certo: não pode duplicar | Teste refeito com conta livre (6.2.99) + caso novo de conta reservada renomeada |
+| R5 | Ajustar o teste | Teste checa "sincronizado" e ausência de `financial_tx_id` |
+| R6 | Bug corrigido em `src/lib/resolveFeeReceiver.js` (config `null` → sem recebedor de taxa) | 3 testes novos em `resolveFeeReceiver.test.js` |
+| — | Teste vazio de `CASH_CLOSING_COL` | Implementado (reimport isolado sem a variável) |
+
 **Pronto quando:** `npx vitest run` com 0 falhas e 0 testes pulados sem justificativa.
 
 ---
 
 ## 4. Fase 1 — Infraestrutura de teste
 
-1. **Fuso fixo:** `process.env.TZ = 'America/Sao_Paulo'` no topo do `vitest.config.js` (os workers herdam).
-2. **Variáveis de ambiente:** centralizar em `src/test/mocks/env.js` todos os IDs de coleção lidos quando os módulos carregam (pagamentos, lançamentos, vendas, estoque, alunos etc.). Assim a suíte não depende do `.env` local.
-3. **Relógio:** helper `src/test/helpers/clock.js` para fixar a data em testes que dependem de "hoje".
+1. **Fuso fixo:** `process.env.TZ = 'America/Sao_Paulo'` no topo do `vitest.config.js` (os workers herdam). *(Feito; a suíte inteira passa com o fuso novo.)*
+2. **Variáveis de ambiente:** cada teste que depende de um ID de coleção lido no carregamento do módulo define a variável em `vi.hoisted`, antes dos imports. Centralizar no setup global foi descartado: os testes conferem IDs diferentes para a mesma coleção (`student_payments`, `payments-col`), e o valor do setup brigaria com eles. Confirmado na prática: com um `.env` contendo a coleção, as 9 falhas de ambiente passavam, ou seja, na máquina com `.env` elas não apareciam. *(Feito.)*
+3. **Relógio:** helper `src/test/helpers/clock.js` (`useFixedDate`) para fixar a data em testes que dependem de "hoje". *(Feito; usado em `financeCategorySuggestion.test.js`.)*
 4. **Kit de mocks:** hoje as peças estão espalhadas: `databases` simulado (`src/test/mocks/appwrite.js`), fábrica de documentos (`tests/integration/helpers/mockAppwrite.js`), resposta HTTP (`src/test/helpers/httpMock.js`), e vários testes recriam `mockRes()` e `databases` dentro do próprio arquivo. Juntar num kit único em `src/test/helpers/`, usado pelos testes novos de handler. Os testes antigos só migram para o kit quando forem tocados.
 
 **Pronto quando:** a suíte passa igual com e sem `.env`, e com qualquer `TZ` na máquina.
@@ -150,7 +164,7 @@ A ordem segue a sua lista (ver P4). Cada área tem o mesmo ciclo:
 
 ## 8. Pendências (bloqueiam o início)
 
-- **P1:** validar R1 a R6 (§ 3.2).
+- ~~**P1:** validar R1 a R6 (§ 3.2).~~ Respondido (§ 3.4); R1 virou P7.
 - **P2 — Dados reais:** não tenho acesso ao seu Appwrite daqui (não há endpoint nem credenciais neste ambiente). Dados de alunos no repositório também têm implicação de LGPD. Opções:
   - (a) você exporta casos reais e eu **pseudonimizo** nome, telefone, CPF, e-mail e endereço antes de entrarem no repositório; valores, datas, planos e status ficam reais;
   - (b) dados reais sem alteração, fora do git, com testes que pulam quando o arquivo não existe;
@@ -158,4 +172,7 @@ A ordem segue a sua lista (ver P4). Cada área tem o mesmo ciclo:
 - **P3:** os **stores Zustand** (`useLeadStore`, `useStudentStore`, etc. — lógica de negócio do frontend que conversa com o Appwrite) entram no escopo? E os **hooks React**?
 - **P4:** a ordem Financeiro → CRM → Vendas/estoque → Alunos/matrícula é a prioridade?
 - **P5:** confirmar o que fica fora: `lib/billing`, `functions/inventory_move` e `functions/finance_tx` (Appwrite Functions sem marca de descontinuada).
-- **P6:** nomes dos testes novos (texto do `it(...)`) em português ou inglês?
+- **P6:** nomes dos testes novos (texto do `it(...)`) em português ou inglês?- **P7 — Regra exata da R1:** quanto falta receber em cada caso:
+  - (a) plano R$200 com desconto de R$30 (paga R$170); cobrança gerada antes do desconto por R$200; aluno pagou **R$100**. Falta R$100 (sobre a cobrança) ou R$70 (sobre o valor com desconto)?
+  - (b) cobrança de R$300; o preço do plano baixou para R$200, **sem desconto**; aluno pagou R$100. Falta R$200 ou R$100?
+  - Já protegido e mantido: no caso (a), se o aluno paga R$170, a mensalidade fica **quitada**, não parcial (correção `c4bf41a`).

@@ -4,10 +4,10 @@ import { MemoryRouter } from 'react-router-dom';
 import CobrancaPanel from '../components/finance/CobrancaPanel.jsx';
 
 vi.mock('../lib/collectionQueueApi.js', () => ({
-  fetchCollectionQueue: vi.fn(),
+  fetchCollectionQueueCached: vi.fn(),
 }));
 
-import { fetchCollectionQueue } from '../lib/collectionQueueApi.js';
+import { fetchCollectionQueueCached } from '../lib/collectionQueueApi.js';
 
 const sampleData = {
   ok: true,
@@ -40,7 +40,7 @@ const sampleData = {
 describe('CobrancaPanel', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    fetchCollectionQueue.mockResolvedValue(sampleData);
+    fetchCollectionQueueCached.mockResolvedValue(sampleData);
   });
 
   it('renderiza filtros de etapa e fila', async () => {

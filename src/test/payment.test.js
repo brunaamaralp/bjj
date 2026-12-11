@@ -222,7 +222,17 @@ describe('Pagamentos de mensalidade', () => {
         status: 'paid',
         reference_month: '2026-04',
       });
-      expect(paymentMocks.updateDocument).not.toHaveBeenCalled();
+      // Espelho criado com sucesso: o pagamento é marcado como sincronizado...
+      expect(paymentMocks.updateDocument).toHaveBeenCalledWith('db-pay', 'payments-col', 'pay-11b', {
+        financial_tx_sync_pending: false,
+      });
+      // ...mas, com o writeback desligado, o ID do lançamento não é gravado nele.
+      expect(paymentMocks.updateDocument).not.toHaveBeenCalledWith(
+        expect.anything(),
+        expect.anything(),
+        expect.anything(),
+        expect.objectContaining({ financial_tx_id: expect.anything() })
+      );
     });
 
     it('após espelho FINANCIAL_TX com sucesso, atualiza student_payment com financial_tx_id quando writeback está ligado', async () => {

@@ -115,9 +115,26 @@ describe('financeClosingData integration', () => {
   });
 
   describe('BLOCO 1 — getCashClosing', () => {
-    // TODO: CASH_CLOSING_COL é lido no load do módulo; com env já setada no hoisted,
-    // não dá para testar retorno null sem reimport isolado.
-    it.skip('CASH_CLOSING_COL vazio → retorna null sem chamar listDocuments', async () => {});
+    it('CASH_CLOSING_COL vazio → retorna null sem chamar listDocuments', async () => {
+      // CASH_CLOSING_COL é lido no load do módulo: reimportar isolado sem a variável.
+      const saved = {
+        APPWRITE_CASH_CLOSING_COLLECTION_ID: process.env.APPWRITE_CASH_CLOSING_COLLECTION_ID,
+        VITE_APPWRITE_CASH_CLOSING_COLLECTION_ID: process.env.VITE_APPWRITE_CASH_CLOSING_COLLECTION_ID,
+      };
+      delete process.env.APPWRITE_CASH_CLOSING_COLLECTION_ID;
+      delete process.env.VITE_APPWRITE_CASH_CLOSING_COLLECTION_ID;
+      try {
+        vi.resetModules();
+        const fresh = await import('../../lib/server/financeClosingData.js');
+        expect(await fresh.getCashClosing('acad-1', '2025-06')).toBeNull();
+        expect(fcMocks.listDocuments).not.toHaveBeenCalled();
+      } finally {
+        for (const [k, v] of Object.entries(saved)) {
+          if (v === undefined) delete process.env[k];
+          else process.env[k] = v;
+        }
+      }
+    });
 
     it('listDocuments retorna documento → retorna o primeiro documento', async () => {
       const doc = {

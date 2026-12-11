@@ -85,3 +85,14 @@ describe('resolveFeeReceiver', () => {
     expect(net).toBe(196.42);
   });
 });
+
+describe('resolveFeeReceiver — configuração financeira ainda não carregada', () => {
+  // O store começa com financeConfig = null; a tela de venda não pode quebrar nesse intervalo.
+  it.each([null, undefined])('sem config (%s) não há recebedor de taxa', (cfg) => {
+    expect(resolveFeeReceiverForPayment(cfg, { method: 'credito', feeReceiverId: 'r1' })).toBeNull();
+  });
+
+  it('sem config não exige bandeira do cartão', () => {
+    expect(requiresCardBrandForPayment(null, { method: 'credito', installments: 3 })).toBe(false);
+  });
+});

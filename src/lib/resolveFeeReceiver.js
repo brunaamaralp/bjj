@@ -35,6 +35,7 @@ export function resolveEffectiveFeeReceiver(financeConfig, receiver) {
   if (!receiver) return null;
   if (!receiver.useDefaultFees) return receiver;
   const cfg = ensureMigrated(financeConfig);
+  if (!cfg) return null;
   const defaultId = String(cfg.defaultFeeReceiverId || '').trim();
   return findFeeReceiverById(cfg, defaultId);
 }
@@ -53,6 +54,8 @@ export function resolveFeeReceiverForPayment(
   } = {}
 ) {
   const cfg = ensureMigrated(financeConfig);
+  // Config financeira ainda não carregada (store começa em null): sem recebedor.
+  if (!cfg) return null;
   const explicit = String(feeReceiverId || '').trim();
   if (explicit) {
     return resolveEffectiveFeeReceiver(cfg, findFeeReceiverById(cfg, explicit));

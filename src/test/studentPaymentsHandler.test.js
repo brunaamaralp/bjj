@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+// O módulo lê o ID da coleção quando é carregado: definir antes dos imports
+// para o teste não depender do .env local.
+vi.hoisted(() => {
+  process.env.VITE_APPWRITE_STUDENT_PAYMENTS_COL_ID = 'payments-col';
+});
+
 const handlerMocks = vi.hoisted(() => ({
   listDocuments: vi.fn(),
   updateDocument: vi.fn(),

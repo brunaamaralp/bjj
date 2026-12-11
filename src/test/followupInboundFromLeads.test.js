@@ -19,12 +19,12 @@ import {
 
 describe('inboundCountsAsContact timezone', () => {
   it('conta mensagem no mesmo dia civil da aula (America/Sao_Paulo)', () => {
-    const classMs = new Date('2026-06-09T00:00:00').getTime();
+    const classMs = new Date('2026-06-09T00:00:00-03:00').getTime();
     expect(inboundCountsAsContact('2026-06-09T03:00:00.000Z', classMs)).toBe(true);
   });
 
   it('ignora mensagem antes do dia da aula', () => {
-    const classMs = new Date('2026-06-09T00:00:00').getTime();
+    const classMs = new Date('2026-06-09T00:00:00-03:00').getTime();
     expect(inboundCountsAsContact('2026-06-08T23:00:00.000Z', classMs)).toBe(false);
   });
 });

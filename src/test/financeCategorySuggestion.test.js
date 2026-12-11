@@ -8,6 +8,10 @@ import {
   tokenizeFinanceDescription,
   FINANCE_CATEGORY_SUGGESTION_DEFAULT_THRESHOLD,
 } from '../lib/financeCategorySuggestion.js';
+import { useFixedDate } from './helpers/clock.js';
+
+// A sugestão só olha lançamentos dos últimos 6 meses: fixar "hoje" perto dos dados.
+const TODAY = '2026-06-15T12:00:00-03:00';
 
 function tx({ id, planName, category, direction = 'out', settledAt, status = 'settled' }) {
   return {
@@ -22,6 +26,8 @@ function tx({ id, planName, category, direction = 'out', settledAt, status = 'se
 }
 
 describe('financeCategorySuggestion', () => {
+  useFixedDate(TODAY);
+
   describe('normalizeFinanceDescriptionText', () => {
     it('lowercases, removes accents and punctuation', () => {
       expect(normalizeFinanceDescriptionText('Salário Hugo — ref. maio!')).toBe('salario hugo ref maio');
@@ -170,6 +176,7 @@ describe('useFinanceCategorySuggestion', () => {
 
   it('debounces before computing suggestion', async () => {
     vi.useFakeTimers();
+    vi.setSystemTime(new Date(TODAY));
     const { renderHook, act } = await import('@testing-library/react');
     const useFinanceCategorySuggestion = (await import('../hooks/useFinanceCategorySuggestion.js')).default;
 

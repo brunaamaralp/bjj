@@ -77,13 +77,18 @@ describe('useFinanceConfigState', () => {
     const { useFinanceConfigState } = await import('../hooks/useFinanceConfigState.js');
     const { result } = renderHook(() => useFinanceConfigState('acad-1', { isOwner: true }));
 
+    // Planos vindos do servidor ganham o plano embutido "Isento" (R$0) no fim da lista.
     await waitFor(() => {
       expect(result.current.financeConfig.plans).toEqual([
         expect.objectContaining({ name: 'Mensal', price: 150 }),
+        expect.objectContaining({ name: 'Isento', price: 0, builtin: true, isExempt: true }),
       ]);
     });
 
-    expect(financeHookMocks.getAcademyDocument).toHaveBeenCalledWith('acad-1', { force: true });
+    expect(financeHookMocks.getAcademyDocument).toHaveBeenCalledWith('acad-1', {
+      force: true,
+      allowClientFallback: false,
+    });
   });
 
   it('nao apaga contas e planos quando ensure-setup retorna financeConfig parcial sem atualizacao', async () => {
@@ -136,9 +141,11 @@ describe('useFinanceConfigState', () => {
     const { useFinanceConfigState } = await import('../hooks/useFinanceConfigState.js');
     const { result } = renderHook(() => useFinanceConfigState('acad-1', { isOwner: true }));
 
+    // Planos vindos do servidor ganham o plano embutido "Isento" (R$0) no fim da lista.
     await waitFor(() => {
       expect(result.current.financeConfig.plans).toEqual([
         expect.objectContaining({ name: 'Mensal', price: 150 }),
+        expect.objectContaining({ name: 'Isento', price: 0, builtin: true, isExempt: true }),
       ]);
     });
 
