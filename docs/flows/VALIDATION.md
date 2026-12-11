@@ -34,7 +34,7 @@ Validação estática (código + testes Vitest). Checklists manuais em staging a
 | **Formas de recebimento + meios de captura (Fase 2)** | `npm test -- captureMethods resolveAcquirerFees paymentSettlement paymentMethodSettings` — **38 passed** (2026-06-17) |
 | Testes Fase 3 | `npm test -- lojaSalesTabs nlAction onboardingChecklist` — **46 passed** |
 | Testes Fase 4 | `npm test -- productCatalog lojaInventoryTabs automacoesHub automacoesSetupWizard automationUx` — **40 passed** |
-| Testes Conta/assinatura | `npm test -- billingGateClient trialCopy` + `lib/billing/planOrder.test.js` — ver seção Conta |
+| Testes Conta/assinatura | `npm test -- billingGateClient trialCopy` + `lib/billing/__tests__/planOrder.test.js` — ver seção Conta |
 | Testes Opcionais (Recepção/Relatórios/Equipe) | `bootstrapRoutePrefetch`, `reports*`, `teamPermissions`, `teamMembershipLabel` — **66 passed** |
 | Staging | **Pendente** — itens marcados com ⚠️ requerem sessão logada |
 
@@ -485,7 +485,7 @@ Academia GBLP (`699f21b70006985daa90`) · 76 alunos ativos (`student_status != i
 | 9 | Trial chip topbar | ✅ Código | `App.jsx` → `?tab=assinatura` |
 | 10–14 | Cancel, faturas, CPF alert, senha | ✅ Código | componentes `billing/*` |
 
-Harness: `billingGateClient`, `trialCopy`, `lib/billing/planOrder.test.js`.
+Harness: `billingGateClient`, `trialCopy`, `lib/billing/__tests__/planOrder.test.js`.
 
 ---
 

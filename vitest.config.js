@@ -10,13 +10,11 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    // Convenção (HARNESS.md): servidor/compartilhado em lib/**/__tests__/ (ao lado do código),
+    // frontend em src/test/.
     include: [
-      'tests/**/*.test.js',
-      'src/**/*.test.js',
-      'src/**/*.test.jsx',
-      'src/**/*.test.ts',
-      'lib/**/*.test.js',
-      'lib/**/__tests__/**/*.test.js',
+      'src/test/**/*.test.{js,jsx,ts}',
+      'lib/**/__tests__/**/*.test.{js,ts}',
     ],
     setupFiles: ['./src/test/setup.js'],
     coverage: {
@@ -40,7 +38,8 @@ export default defineConfig({
       ],
       exclude: [
         'node_modules/**',
-        'tests/**',
+        '**/__tests__/**',
+        'src/test/**',
         'scripts/**',
       ],
       thresholds: {

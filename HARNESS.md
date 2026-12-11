@@ -1,4 +1,4 @@
-# Test Harness — Inbox & Agente de IA
+# Test Harness
 
 ## Rodar
 
@@ -10,10 +10,29 @@
 
 ## Estrutura
 
-| Caminho | Tipo | O que cobre |
-|---|---|---|
-| tests/unit/ | Unitário | Lógica pura, sem dependências externas |
-| tests/integration/ | Integração | Fluxos com Appwrite/Zapster/Claude mockados |
+O teste fica junto da área do código que ele testa:
+
+| Código testado | Onde fica o teste |
+|---|---|
+| `lib/server/**` e `api/*.js` | `lib/server/__tests__/` |
+| `lib/<pasta>/**` (`billing`, `contracts`, `receipts`, `autentique`, `server/mcp`…) | `lib/<pasta>/__tests__/` |
+| `lib/*.js` (compartilhado servidor + frontend) | `lib/__tests__/` |
+| `src/**` (lib, store, hooks, componentes, páginas) | `src/test/` |
+
+- Um teste que exercita código de servidor e de frontend fica com o **servidor**.
+- Fluxo de handler com Appwrite/Zapster/Claude simulados: sufixo `.integration.test.js` (ex.: `lib/server/__tests__/financeClosingData.integration.test.js`).
+- Apoio compartilhado: `src/test/helpers/` (`clock.js`, `httpMock.js`, `mockAppwrite.js`, `mockConversation.js`), `src/test/mocks/` e `src/test/fixtures/`.
+- O `vitest.config.js` só procura testes em `src/test/` e `lib/**/__tests__/`. Teste fora desses lugares **não roda**.
+- Caminhos antigos (`tests/unit`, `tests/integration`, testes soltos ao lado do código) citados em specs: ver [docs/harness/mapa-reorganizacao-testes.md](docs/harness/mapa-reorganizacao-testes.md).
+
+## Ambiente determinístico
+
+A suíte deve passar igual em qualquer máquina, com ou sem `.env`:
+
+- **Fuso:** fixo em `America/Sao_Paulo` no `vitest.config.js`. Em datas literais, prefira offset explícito (`'2026-06-09T00:00:00-03:00'`).
+- **"Hoje":** regra que depende da data atual usa `useFixedDate` de `src/test/helpers/clock.js`. Data fixa sem relógio fixo quebra quando o calendário anda.
+- **IDs de coleção:** muitos módulos leem `process.env.*_COLLECTION_ID` quando são carregados. Defina a variável em `vi.hoisted(() => { process.env.X = '...'; })`, que roda antes dos imports. Definir no `beforeEach` é tarde demais: o teste só passa em máquina com `.env`.
+- **`vi.mock` é relativo ao arquivo de teste.** Um caminho errado **não dá erro**: o mock só não é aplicado e o teste roda com o código real. Ao mover um teste, ajuste todos os `vi.mock`/`vi.doMock`.
 
 ## Regra de uso
 
@@ -30,18 +49,22 @@ Antes de rodar qualquer prompt de refatoração no Cursor:
 - lib/server/zapsterWebhook.js — recebimento inbound, dispatch agente
 - lib/server/agentRespond.js — resposta Claude, handoff guard, retry
 - src/lib/inboxConversationState.js — updates otimistas read/unread
-- Detecção de nova mensagem (helper puro)
+- Detecção de nova mensagem: `src/test/conversationDetection.test.js`. Atenção: testa uma **cópia** da lógica (`src/test/helpers/conversationDetection.js`), não o hook de produção
 - **Financeiro / Lançamentos** — ver [docs/harness/finance-lancamentos.md](docs/harness/finance-lancamentos.md)
 - **Financeiro / Plano de contas + categorias** — ver [docs/harness/finance-plano-contas.md](docs/harness/finance-plano-contas.md)
 
 ## Adicionando novos testes
 
-Para cada novo módulo refatorado, criar:
+Para cada novo módulo refatorado, criar (pastas conforme [Estrutura](#estrutura)):
 
-- tests/unit/[modulo].test.js — lógica pura
-- tests/integration/[modulo].test.js — fluxo com mocks
+- `<pasta de teste>/<modulo>.test.js`: lógica pura
+- `lib/server/__tests__/<modulo>.integration.test.js`: fluxo de handler com mocks
+
+Teste o código de produção importando o módulo real. Não copie a lógica para dentro do teste: um teste de cópia continua verde mesmo quando o código real quebra.
 
 Rodar test:ci antes de marcar o módulo como concluído.
+
+Plano em andamento (regras de negócio por área, com catálogo validado): [docs/superpowers/plans/2026-12-11-testes-unitarios.md](docs/superpowers/plans/2026-12-11-testes-unitarios.md).
 
 ## Cobertura atual (junho 2026)
 

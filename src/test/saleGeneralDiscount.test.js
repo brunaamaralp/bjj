@@ -3,7 +3,7 @@ import {
   applySaleGeneralDiscountToUnitPrice,
   computeSaleGeneralDiscount,
   roundSaleMoney,
-} from '../../src/lib/saleGeneralDiscount.js';
+} from '../lib/saleGeneralDiscount.js';
 
 describe('saleGeneralDiscount', () => {
   it('roundSaleMoney arredonda em 2 casas', () => {

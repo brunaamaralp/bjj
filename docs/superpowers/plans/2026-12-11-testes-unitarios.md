@@ -6,7 +6,7 @@
 
 **Stack:** Vitest 4 + Testing Library (já instalados). Appwrite, Zapster e Claude ficam sempre simulados (mock). Nenhum teste acessa serviço real.
 
-**Status:** Fase 0 concluída, exceto R1 (aguarda definição da regra) e o teste GBLP (aguarda P2). Suíte: 3.530 testes, 3.528 passam, 1 falha (R1), 1 pulado (GBLP).
+**Status:** Fases 0 e 2 concluídas; Fase 1 concluída exceto o kit de mocks (item 4, junto com os primeiros testes de handler). Pendentes: R1 (P7) e o teste GBLP (P2). Suíte: 539 arquivos, 3.530 testes, 3.528 passam, 1 falha (R1), 1 pulado (GBLP).
 
 ---
 
@@ -95,7 +95,7 @@ Rodado isoladamente e com `TZ=America/Sao_Paulo`, para separar o que é ambiente
 1. **Fuso fixo:** `process.env.TZ = 'America/Sao_Paulo'` no topo do `vitest.config.js` (os workers herdam). *(Feito; a suíte inteira passa com o fuso novo.)*
 2. **Variáveis de ambiente:** cada teste que depende de um ID de coleção lido no carregamento do módulo define a variável em `vi.hoisted`, antes dos imports. Centralizar no setup global foi descartado: os testes conferem IDs diferentes para a mesma coleção (`student_payments`, `payments-col`), e o valor do setup brigaria com eles. Confirmado na prática: com um `.env` contendo a coleção, as 9 falhas de ambiente passavam, ou seja, na máquina com `.env` elas não apareciam. *(Feito.)*
 3. **Relógio:** helper `src/test/helpers/clock.js` (`useFixedDate`) para fixar a data em testes que dependem de "hoje". *(Feito; usado em `financeCategorySuggestion.test.js`.)*
-4. **Kit de mocks:** hoje as peças estão espalhadas: `databases` simulado (`src/test/mocks/appwrite.js`), fábrica de documentos (`tests/integration/helpers/mockAppwrite.js`), resposta HTTP (`src/test/helpers/httpMock.js`), e vários testes recriam `mockRes()` e `databases` dentro do próprio arquivo. Juntar num kit único em `src/test/helpers/`, usado pelos testes novos de handler. Os testes antigos só migram para o kit quando forem tocados.
+4. **Kit de mocks:** hoje as peças estão espalhadas: `databases` simulado (`src/test/mocks/appwrite.js`), fábrica de documentos (`src/test/helpers/mockAppwrite.js`), resposta HTTP (`src/test/helpers/httpMock.js`), e vários testes recriam `mockRes()` e `databases` dentro do próprio arquivo. Juntar num kit único em `src/test/helpers/`, usado pelos testes novos de handler. Os testes antigos só migram para o kit quando forem tocados. *(Os helpers já estão todos em `src/test/helpers/` desde a Fase 2; o kit em si sai junto com os primeiros testes de handler da Fase 3.)*
 
 **Pronto quando:** a suíte passa igual com e sem `.env`, e com qualquer `TZ` na máquina.
 
@@ -119,6 +119,33 @@ Rodado isoladamente e com `TZ=America/Sao_Paulo`, para separar o que é ambiente
 4. Atualizar o `HARNESS.md` com a convenção.
 
 **Pronto quando:** o mesmo número de testes (3.525 + os corrigidos) roda e passa antes e depois da movimentação. Comparo a lista de nomes de teste dos dois relatórios JSON.
+
+### 5.1 Resultado (2026-12-11)
+
+- **209 arquivos movidos** com `git mv` (206 testes + 3 helpers); a pasta `tests/` deixou de existir. Mapa completo: [docs/harness/mapa-reorganizacao-testes.md](../../harness/mapa-reorganizacao-testes.md).
+- **5 pares fundidos** (mesmo nome, só lógica pura): `financeiroOverview`, `bankReconciliationMatcher`, `bankReconciliationValidation`, `financeAccountCategories`, `financeTxAggregate`. Total de arquivos: 544 → 539.
+- **3 pares mantidos separados** (um dos lados usa `vi.mock`, e juntar mudaria o comportamento): `zapsterWebhook` e `financeClosingData` ganharam a versão `.integration.test.js`; `conversationsStore.unread.test.js`.
+- Caminhos relativos reescritos (`import`, `import()`, `vi.mock`, `vi.doMock`, `path.resolve`) a partir do local antigo de cada arquivo.
+- **Verificação:** antes e depois, os mesmos 3.530 testes, com nomes e resultados idênticos (comparação dos dois relatórios JSON). Os limiares do `test:ci` continuam atendidos (linhas 75%, funções 84%, ramificações 61%).
+- `vitest.config.js` só procura testes em `src/test/` e `lib/**/__tests__/` (inclui os `.test.ts` de `lib/contracts` e `lib/autentique`).
+- Documentação viva atualizada (`HARNESS.md`, `docs/harness/`, `docs/flows/`, guias em `docs/`). Specs e planos datados ficaram como registro histórico, com o mapa para os caminhos antigos.
+
+### 5.2 Achados durante a reorganização
+
+**Mocks que nunca rodaram (corrigido):** 12 `vi.mock`/`vi.doMock` em 4 arquivos apontavam para caminhos inexistentes. O Vitest não reclama: o mock só não é aplicado, e o teste roda com o código real. A causa foi um arquivo movido no passado sem ajustar os caminhos. Corrigidos, e os testes continuam passando, agora isolados como foram pensados:
+- `lib/server/__tests__/pagbankMirrorOriginId.test.js` (8 mocks de `src/lib/*`)
+- `lib/server/__tests__/upsertStudentPaymentFromPagbank.test.js` (`studentOverdueSync`, `controlidOverdueAccess`)
+- `src/test/profileInlineEdit.test.js` (`leadEvents`)
+- `src/test/studentProfilePaymentFlow.test.jsx` (`CreateContractModal`, que virou `.tsx`)
+
+**Testes de cópia:** 4 arquivos testam uma **cópia** da lógica escrita dentro do próprio teste, não o código de produção. Ficam verdes mesmo se a produção quebrar:
+
+| Arquivo | Testes | Área | Destino |
+|---|---|---|---|
+| `src/test/newLead.test.js` | 16 (validação, deduplicação e payload de lead) | CRM, **no escopo** | As regras entram no catálogo do CRM; os testes passam a importar o código real |
+| `src/test/inboxListGrouping.test.js` | espelha `Inbox.jsx` | Inbox, fora do escopo | Ver P8 |
+| `src/test/conversationDetection.test.js` + `src/test/helpers/conversationDetection.js` | espelha `useInboxConversationList.js` | Inbox, fora do escopo | Ver P8 |
+| `lib/billing/__tests__/listPaymentsForStore.test.js` | 1 (merge reimplementado inline) | Assinatura Nave, fora do escopo | Ver P8 |
 
 ---
 
@@ -172,7 +199,8 @@ A ordem segue a sua lista (ver P4). Cada área tem o mesmo ciclo:
 - **P3:** os **stores Zustand** (`useLeadStore`, `useStudentStore`, etc. — lógica de negócio do frontend que conversa com o Appwrite) entram no escopo? E os **hooks React**?
 - **P4:** a ordem Financeiro → CRM → Vendas/estoque → Alunos/matrícula é a prioridade?
 - **P5:** confirmar o que fica fora: `lib/billing`, `functions/inventory_move` e `functions/finance_tx` (Appwrite Functions sem marca de descontinuada).
-- **P6:** nomes dos testes novos (texto do `it(...)`) em português ou inglês?- **P7 — Regra exata da R1:** quanto falta receber em cada caso:
+- **P6:** nomes dos testes novos (texto do `it(...)`) em português ou inglês?- **P8 — Testes de cópia fora do escopo** (§ 5.2): manter como estão, apagar, ou reescrever contra o código real (pode exigir extrair a lógica do componente/hook para um módulo)?
+- **P7 — Regra exata da R1:** quanto falta receber em cada caso:
   - (a) plano R$200 com desconto de R$30 (paga R$170); cobrança gerada antes do desconto por R$200; aluno pagou **R$100**. Falta R$100 (sobre a cobrança) ou R$70 (sobre o valor com desconto)?
   - (b) cobrança de R$300; o preço do plano baixou para R$200, **sem desconto**; aluno pagou R$100. Falta R$200 ou R$100?
   - Já protegido e mantido: no caso (a), se o aluno paga R$170, a mensalidade fica **quitada**, não parcial (correção `c4bf41a`).

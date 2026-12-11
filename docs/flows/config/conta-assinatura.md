@@ -13,7 +13,7 @@
 
 **Specs relacionadas:** — (integração Asaas em `api/billing.js`, `lib/billing/`)
 
-**Harness relacionado:** `npm test -- billingGateClient trialCopy` + `lib/billing/planOrder.test.js`
+**Harness relacionado:** `npm test -- billingGateClient trialCopy` + `lib/billing/__tests__/planOrder.test.js`
 
 **Arquivos-chave:** `src/pages/UserAccount.jsx`, `src/lib/accountSettingsSections.js`, `src/components/account/PlansTabContent.jsx`, `src/lib/billingApi.js`, `src/lib/planConfig.js`, `api/billing.js`
 

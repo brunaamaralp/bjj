@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readSalesSettings, normalizeSaleSource } from '../../src/lib/salesSettings.js';
+import { readSalesSettings, normalizeSaleSource } from '../lib/salesSettings.js';
 
 describe('salesSettings cash shift by source', () => {
   it('normalizeSaleSource defaults unknown to pdv', () => {

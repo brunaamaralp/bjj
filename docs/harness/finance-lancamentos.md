@@ -26,8 +26,8 @@ npm run build            # build Next + Vite
 
 | Camada | Arquivo | Garante |
 |---|---|---|
-| Server unit | `tests/unit/finance/financeTxLeadEnrichment.test.js` | Batch lookup Appwrite, dedup ids, fallback `lead_name`, tolerância a erro |
-| Server unit | `tests/unit/finance/financeTxFields.test.js` | `mapFinanceTxDoc` inclui `lead_name` |
+| Server unit | `lib/server/__tests__/financeTxLeadEnrichment.test.js` | Batch lookup Appwrite, dedup ids, fallback `lead_name`, tolerância a erro |
+| Server unit | `lib/server/__tests__/financeTxFields.test.js` | `mapFinanceTxDoc` inclui `lead_name` |
 | Client unit | `src/test/financeTxLeadNames.test.js` | Resolve nome (API → store → órfão) |
 | Client unit | `src/test/financeTxExport.test.js` | Filtros status/dir/banco/busca + CSV |
 | Client unit | `src/test/financeTxTabState.test.js` | `?status` `?dir` `?q`, colunas localStorage, copy modal |
@@ -52,8 +52,10 @@ npm run build            # build Next + Vite
 
 ## Adicionar testes
 
-1. Lógica pura → `src/lib/*.js` ou `lib/server/*.js` + teste colocalizado em `src/test/` ou `tests/unit/finance/`
+Convenção de pastas: ver [HARNESS.md](../../HARNESS.md#estrutura).
+
+1. Lógica pura → `src/lib/*.js` (teste em `src/test/`) ou `lib/server/*.js` (teste em `lib/server/__tests__/`)
 2. UI isolada → `src/test/<Component>.test.jsx` com mocks de API/store
-3. Fluxo handler → `tests/integration/` (mock Appwrite como em `financeClosingData.test.js`)
+3. Fluxo handler → `lib/server/__tests__/<modulo>.integration.test.js` (mock Appwrite como em `financeClosingData.integration.test.js`)
 
 Não mockar o store de alunos para testar coluna Aluno — usar `lead_name` server-side (P0 da spec).

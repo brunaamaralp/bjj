@@ -24,9 +24,9 @@ npm run build
 
 | Camada | Arquivo | Garante |
 |---|---|---|
-| Unit | `tests/unit/finance/financeAccountFormRules.test.js` | Validação drawer, herança subconta, duplicata, protegido, DRE obrigatório |
-| Unit | `tests/unit/finance/financeCategories.test.js` | Dedup `acct:4.1.1`, ordem grupos saída, `defaultCategoryForDirection` |
-| Unit | `tests/unit/finance/financeAccountCategories.test.js` | Label só nome, title com código |
+| Unit | `src/test/financeAccountFormRules.test.js` | Validação drawer, herança subconta, duplicata, protegido, DRE obrigatório |
+| Unit | `src/test/financeCategories.test.js` | Dedup `acct:4.1.1`, ordem grupos saída, `defaultCategoryForDirection` |
+| Unit | `src/test/financeAccountCategories.test.js` | Label só nome, title com código |
 | Component | `src/test/financeAccountsDrawer.test.jsx` | FieldError inline, herança subconta no drawer |
 | Component | `src/test/financeTxCategorySelect.test.jsx` | Default saída, chips, sem duplicata fixo+conta |
 

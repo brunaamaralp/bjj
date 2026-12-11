@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { attendanceRetentionKpiTooltips } from '../../src/lib/attendanceRetentionKpiTooltips.js';
+import { attendanceRetentionKpiTooltips } from '../lib/attendanceRetentionKpiTooltips.js';
 
 describe('attendanceRetentionKpiTooltips', () => {
   it('expõe 3 tooltips alinhados à meta semanal', () => {

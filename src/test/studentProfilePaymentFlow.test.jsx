@@ -318,7 +318,7 @@ vi.mock('../components/DeactivateStudentModal.jsx', () => ({
   default: () => null,
 }));
 
-vi.mock('../components/contracts/CreateContractModal.jsx', () => ({
+vi.mock('../components/contracts/CreateContractModal.tsx', () => ({
   default: () => null,
 }));
 

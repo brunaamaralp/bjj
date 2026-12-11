@@ -113,7 +113,7 @@ Checklist manual — uma pergunta/comando por tipo:
 - [ ] Comando: registrar WhatsApp com módulo ativo
 - [ ] Confirmação bloqueada com confiança baixa
 
-Automatizado: `npm test -- --run src/test/nlAction.test.js lib/server/nlAcademyQuery.test.js lib/server/nlActionContextFetch.test.js`
+Automatizado: `npm test -- --run lib/server/__tests__/nlAction.test.js lib/server/__tests__/nlAcademyQuery.test.js lib/server/__tests__/nlActionContextFetch.test.js`
 
 ---
 

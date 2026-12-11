@@ -168,7 +168,7 @@ O plano grátis de Workers permite 100 mil requisições por dia.
 
 ## Testes
 
-- Automatizados: `npx vitest run lib/server/__tests__/catraca*.test.js src/test/controlidSettings.test.js`
+- Automatizados: `npx vitest run lib/server/__tests__/catraca*.test.js lib/__tests__/controlidSettings.test.js`
 - Bash: `scripts/catraca-simular.sh` (ver cabeçalho).
 
 ### curl no Windows (cmd), depois do deploy

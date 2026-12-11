@@ -172,7 +172,7 @@ node --env-file=.env scripts/audit-api-phase3.mjs | grep '"count"'
 # esperado: "count": 0
 ```
 
-**Recomendação:** novos handlers devem usar `respondApiError()` — ver `lib/server/friendlyError.js` e `lib/server/friendlyError.test.js`.
+**Recomendação:** novos handlers devem usar `respondApiError()` — ver `lib/server/friendlyError.js` e `lib/server/__tests__/friendlyError.test.js`.
 
 ---
 

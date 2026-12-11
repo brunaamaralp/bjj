@@ -44,7 +44,7 @@ describe('profilePermissions', () => {
 describe('profileFieldAudit', () => {
   it('não grava evento quando valor não mudou', async () => {
     const addLeadEvent = vi.fn();
-    vi.doMock('../src/lib/leadEvents.js', () => ({ addLeadEvent }));
+    vi.doMock('../lib/leadEvents.js', () => ({ addLeadEvent }));
     const result = await logProfileFieldUpdate({
       academyId: 'a1',
       leadId: 'l1',
