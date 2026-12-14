@@ -9,7 +9,7 @@
 | **aliases legados** | `/recepcao` → `/?tab=catraca`; `/presenca` → `/?tab=catraca&section=historico` |
 | **pré-requisitos** | Academia com alunos; hardware Control iD na rede local; servidor/ponte na recepção (quando aplicável) |
 | **status** | revisado (código) |
-| **última revisão** | 2026-06-17 |
+| **última revisão** | 2026-12-14 |
 | **validação** | [VALIDATION.md](../VALIDATION.md) |
 
 **Specs relacionadas:** [2026-06-17-catraca-gaps-prioridade-alta-PRODUCT.md](../superpowers/specs/2026-06-17-catraca-gaps-prioridade-alta-PRODUCT.md)
@@ -55,14 +55,14 @@ flowchart TD
 | 3 | Catraca | Salvar | `saveControlIdConfig` | Config persistida por academia |
 | 4 | `/?tab=catraca` | `RecepcaoCatracaTab` | Abrir aba Catraca na Recepção | Sub-abas **Ao vivo** (default) e **Histórico** |
 | 5 | Ao vivo | `RecepcaoLivePanel` | Ver status dispositivo | Online / offline / não configurado |
-| 6 | Ao vivo | **Liberar catraca** (header em `Dashboard.jsx` ou painel) | Motivo obrigatório → `releaseControlIdGate` | Toast; entrada manual no feed |
+| 6 | Qualquer aba | **Liberar catraca** (header em `Dashboard.jsx` ou painel) | Motivo obrigatório → `releaseControlIdGate` | Toast; entrada manual no feed |
 | 7 | Ao vivo | Feed entradas hoje | Poll automático | Novos registros com hora e link ao perfil |
 | 8 | `?section=historico` | `ControlIdAttendancePanel` | Trocar período | Hoje, 7 dias, 30 dias, etc. |
 | 8b | Catraca → Retenção | `AttendanceAtRiskSection` | Ver retenção por frequência / alunos em risco | KPIs do hero ou `?section=retencao` (sem sub-aba Retenção); filtros turma/**Faixa/Evolução** |
 | 8c | Catraca (sem Control iD) | `AttendanceAtRiskSection` | Presença só manual (`VITE_APPWRITE_ATTENDANCE_COL_ID`) | Banner info + fila de retenção; feed ao vivo indisponível |
 | 9 | Histórico | Atualizar / sync | `syncAllControlId` | Toast com contagem sincronizada |
 | 10 | Histórico | Liberar catraca | Mesmo endpoint de release | Liberação remota |
-| 11 | `/` Recepção | Botão **Liberar catraca** no header | Só visível na aba `?tab=catraca` com integração ativa | `ConfirmDialog` + `releaseControlIdGate` |
+| 11 | `/` Recepção | Botão **Liberar catraca** no header | Visível em todas as abas (Comercial e Presença) com integração ativa | `ConfirmDialog` + `releaseControlIdGate` |
 | 12 | `/student/:id` | Foto Control iD | Sincronizar rosto | `StudentControlIdPhoto` quando integração ativa |
 
 ### Abas da catraca (`RecepcaoCatracaTab`)
@@ -170,7 +170,7 @@ APIs usam `ensureAcademyAccess` + JWT; dados isolados por `academyId`.
 
 ## Variações e atalhos
 
-- **Recepção:** botão «Liberar catraca» no header **somente** na aba `?tab=catraca` (`controlIdCfg.enabled && isCatracaTab`)
+- **Recepção:** botão «Liberar catraca» no header em **todas** as abas da Recepção (`/` Comercial e `/?tab=catraca` Presença), sempre que `controlIdCfg.enabled && controlIdCfg.configured`
 - **Alunos:** `ControlIdAttendancePanel` em `view=presenca` com link «Modo recepção» → `/?tab=catraca`
 - **Legado:** `/recepcao` → `/?tab=catraca`; `/presenca` → histórico canônico
 - **Dev:** `VITE_CONTROLID_API_BASE` aponta para ponte local

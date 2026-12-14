@@ -9,7 +9,7 @@
 | **aliases legados** | `/recepcao` → `/?tab=catraca`; `/presenca` → `/?tab=catraca&section=historico`; `?retornos=1` ou `?tab=retornos` → Experimentais + scroll para follow-ups; `#follow-ups` → scroll na aba Experimentais |
 | **pré-requisitos** | Usuário autenticado; academia selecionada; módulo CRM ativo |
 | **status** | revisado (código); staging pendente |
-| **última revisão** | 2026-09-22 |
+| **última revisão** | 2026-12-14 |
 | **validação** | [VALIDATION.md](../VALIDATION.md) |
 
 **Specs relacionadas:**
@@ -68,7 +68,7 @@ flowchart TD
   birthdayModal --> whatsappBirthday[Template WhatsApp]
   tabCat --> live[Feed ao vivo / empty state]
   tabCat --> hist["?section=historico"]
-  tabCat --> gate[Liberar catraca no header]
+  hub --> gate[Liberar catraca no header — todas as abas]
 ```
 
 ---
@@ -93,7 +93,7 @@ flowchart TD
 | 12b | `/` | `DashboardFinancialRemindersBanner` | Expandir / clicar lembrete | Recolhido por padrão; Contas → A pagar (se finance); aluno → perfil Pagamentos |
 | 13 | `/` | Header | **Novo lead** | `NewLeadModal` global |
 | 14 | `/` (zero state) | Welcome card | **Adicionar primeiro lead** | Modal de novo lead ou link para funil |
-| 15 | `/?tab=catraca` | `RecepcaoCatracaTab` | Ao vivo / Histórico / Liberar catraca | Ver [recepcao-controlid.md](recepcao-controlid.md) |
+| 15 | `/?tab=catraca` | `RecepcaoCatracaTab` | Ao vivo / Histórico | Ver [recepcao-controlid.md](recepcao-controlid.md) |
 | 16 | Aliases | `Recepcao.jsx`, `Attendance.jsx` | `/recepcao`, `/presenca`, `?retornos=1` | Redirect canônico sem perder intenção (catraca, histórico ou scroll follow-ups) |
 
 ### Contagens (evitar confusão na auditoria)
@@ -146,7 +146,7 @@ O KPI pode ser **menor** que o badge quando há leads em dia (`on_track`) que j�
 
 16. [ ] `/?tab=catraca` — empty state com link para Integrações se sem Control iD nem presença manual
 17. [ ] Com integração: sub-abas **Ao vivo** e **Histórico** (`?section=historico`); retenção via KPI do hero ou `?section=retencao` (sem botão Retenção na tablist)
-18. [ ] **Liberar catraca** no header (só nesta aba, com Control iD ativo)
+18. [ ] **Liberar catraca** no header em todas as abas da Recepção (Comercial e Presença), com Control iD ativo
 19. [ ] `/recepcao` e `/presenca` redirecionam para destinos canônicos
 
 ### Estados de erro conhecidos

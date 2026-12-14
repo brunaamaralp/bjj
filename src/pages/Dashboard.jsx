@@ -1424,7 +1424,8 @@ const Dashboard = () => {
                 subtitle={receptionSubtitle}
                 actions={
                     <>
-                        {controlIdCfg.enabled && controlIdCfg.configured && isCatracaTab && (
+                        {/* Liberar catraca fica no header em todas as abas da Recepção (Comercial e Presença). */}
+                        {controlIdCfg.enabled && controlIdCfg.configured && (
                             <button
                                 type="button"
                                 className="btn-secondary reception-gate-release-btn"
