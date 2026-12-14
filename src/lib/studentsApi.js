@@ -88,6 +88,7 @@ export async function fetchStudentsList(opts = {}) {
   if (opts.turmaEmpty) params.set('turma_empty', '1');
   if (opts.origin) params.set('origin', String(opts.origin).trim());
   if (opts.studentStatus) params.set('student_status', String(opts.studentStatus).trim());
+  if (opts.profileKind) params.set('profile_kind', String(opts.profileKind).trim());
   if (opts.cursor) params.set('cursor', String(opts.cursor).trim());
   if (opts.offset != null && Number(opts.offset) > 0) {
     params.set('offset', String(Math.trunc(Number(opts.offset))));

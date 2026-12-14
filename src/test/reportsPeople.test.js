@@ -96,3 +96,18 @@ describe('reportsPeople — aggregate com students', () => {
     expect(agg.metrics.converted.list[0].id).toBe('s1');
   });
 });
+
+describe('reportsPeople — professores', () => {
+  it('perfil de professor sai do relatório, inclusive o lead de mesmo $id', () => {
+    const leads = [
+      { $id: 'p1', origin: 'Instagram', $createdAt: '2026-01-01T00:00:00.000Z' },
+      { $id: 'l2', origin: 'Instagram', $createdAt: '2026-01-02T00:00:00.000Z' },
+    ];
+    const students = [
+      { $id: 'p1', name: 'Prof', profile_kind: 'professor', $createdAt: '2026-01-01T00:00:00.000Z' },
+      { $id: 's1', name: 'Aluno', $createdAt: '2026-01-03T00:00:00.000Z' },
+    ];
+    const ids = mergeLeadsAndStudentsForReport(leads, students).map((r) => r.$id).sort();
+    expect(ids).toEqual(['l2', 's1']);
+  });
+});
