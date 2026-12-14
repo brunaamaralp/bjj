@@ -62,7 +62,7 @@ flowchart TD
 | 8c | Catraca (sem Control iD) | `AttendanceAtRiskSection` | Presença só manual (`VITE_APPWRITE_ATTENDANCE_COL_ID`) | Banner info + fila de retenção; feed ao vivo indisponível |
 | 9 | Histórico | Atualizar / sync | `syncAllControlId` | Toast com contagem sincronizada |
 | 10 | Histórico | Liberar catraca | Mesmo endpoint de release | Liberação remota |
-| 11 | `/` Recepção | Botão **Liberar catraca** no header | Só visível na aba `?tab=catraca` com integração ativa | `ConfirmDialog` + `releaseControlIdGate` |
+| 11 | `/` Recepção | Botão **Liberar catraca** no header | Visível em todas as abas da Recepção (Comercial e Presença) com integração ativa e configurada | `ConfirmDialog` + `releaseControlIdGate` |
 | 12 | `/student/:id` | Foto Control iD | Sincronizar rosto | `StudentControlIdPhoto` quando integração ativa |
 
 ### Abas da catraca (`RecepcaoCatracaTab`)
@@ -170,7 +170,7 @@ APIs usam `ensureAcademyAccess` + JWT; dados isolados por `academyId`.
 
 ## Variações e atalhos
 
-- **Recepção:** botão «Liberar catraca» no header **somente** na aba `?tab=catraca` (`controlIdCfg.enabled && isCatracaTab`)
+- **Recepção:** botão «Liberar catraca» no header em **todas** as abas (`?tab=experimentais` e `?tab=catraca`) quando `controlIdCfg.enabled && controlIdCfg.configured`
 - **Alunos:** `ControlIdAttendancePanel` em `view=presenca` com link «Modo recepção» → `/?tab=catraca`
 - **Legado:** `/recepcao` → `/?tab=catraca`; `/presenca` → histórico canônico
 - **Dev:** `VITE_CONTROLID_API_BASE` aponta para ponte local

@@ -1424,7 +1424,7 @@ const Dashboard = () => {
                 subtitle={receptionSubtitle}
                 actions={
                     <>
-                        {controlIdCfg.enabled && controlIdCfg.configured && isCatracaTab && (
+                        {controlIdCfg.enabled && controlIdCfg.configured && (
                             <button
                                 type="button"
                                 className="btn-secondary reception-gate-release-btn"
