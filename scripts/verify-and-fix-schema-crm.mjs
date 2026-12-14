@@ -493,6 +493,9 @@ const STUDENTS_ATTRS = [
   { key: 'retention_automation_anchor', type: 'string', size: 32 },
   { key: 'overdue', type: 'boolean' },
   { key: 'overdue_label', type: 'string', size: 30 },
+  // Perfil de professor no mesmo cadastro do aluno (vazio = aluno). Ver lib/staffProfile.js.
+  { key: 'profile_kind', type: 'string', size: 20 },
+  { key: 'staff_role', type: 'string', size: 20 },
 ];
 
 /** api/tasks.js, applyTaskTemplate.js, inventoryMoveHandler */

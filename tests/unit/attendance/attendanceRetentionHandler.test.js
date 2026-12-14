@@ -59,6 +59,8 @@ describe('attendanceRetentionHandler', () => {
           },
         ],
       })
+      // ids de professores (profile_kind = professor): nenhum
+      .mockResolvedValueOnce({ documents: [] })
       .mockResolvedValueOnce({
         documents: [{ student_id: 'stu-1', checked_in_at: '2026-06-01T10:00:00.000Z' }],
       });
@@ -75,6 +77,25 @@ describe('attendanceRetentionHandler', () => {
     expect(res.body.at_risk[0].name).toBe('Ana');
   });
 
+  it('professor fica fora do alerta de aluno sumido', async () => {
+    mocks.listDocuments
+      .mockResolvedValueOnce({
+        documents: [
+          { $id: 'stu-1', name: 'Ana', enrollmentDate: '2026-01-01', student_status: 'active', academyId: 'ac-1' },
+          { $id: 'prof-1', name: 'Prof', enrollmentDate: '2026-01-01', student_status: 'active', academyId: 'ac-1' },
+        ],
+      })
+      .mockResolvedValueOnce({ documents: [{ $id: 'prof-1' }] })
+      .mockResolvedValueOnce({ documents: [] });
+
+    const handler = (await import('../../../lib/server/attendanceRetentionHandler.js')).default;
+    const res = mockRes();
+    await handler({ method: 'GET', query: {} }, res);
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body.at_risk.map((r) => r.name)).toEqual(['Ana']);
+  });
+
   it('faz fallback quando select inclui atributo inexistente', async () => {
     mocks.listDocuments
       .mockRejectedValueOnce(new Error('Attribute not found in schema: class_name'))
@@ -89,6 +110,7 @@ describe('attendanceRetentionHandler', () => {
           },
         ],
       })
+      .mockResolvedValueOnce({ documents: [] })
       .mockResolvedValueOnce({
         documents: [{ student_id: 'stu-1', checked_in_at: '2026-06-01T10:00:00.000Z' }],
       });
@@ -99,6 +121,7 @@ describe('attendanceRetentionHandler', () => {
 
     expect(res.statusCode).toBe(200);
     expect(res.body.ok).toBe(true);
-    expect(mocks.listDocuments).toHaveBeenCalledTimes(3);
+    // alunos (falha + retry), ids de professores, presenças
+    expect(mocks.listDocuments).toHaveBeenCalledTimes(4);
   });
 });

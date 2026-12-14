@@ -24,6 +24,7 @@ describe('controlidOverdueAccess', () => {
     const config = { enabled: true, block_overdue_access: true };
     expect(shouldDenyOverdueAttendance(config, { overdue: false })).toBe(false);
     expect(shouldDenyOverdueAttendance(config, { overdue: true })).toBe(true);
+    expect(shouldDenyOverdueAttendance(config, { overdue: true, profile_kind: 'professor' })).toBe(false);
     expect(shouldDenyOverdueAttendance({ enabled: true, block_overdue_access: false }, { overdue: true })).toBe(
       false
     );
