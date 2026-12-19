@@ -60,6 +60,38 @@ async function listAll(collectionId, queries = []) {
   return out;
 }
 
+/** Normaliza nome de plano: minúsculas, sem acento, sem a palavra "plano" e sem pontuação. */
+const normPlan = (s) =>
+  String(s || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\bplano\b/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
+/**
+ * Casa o plano gravado no aluno com o catálogo.
+ * 1) igual ao app; 2) nome normalizado; 3) sem adulto/infantil no nome → completa pelo tipo do aluno.
+ */
+function matchPlan(student, financeConfig, pay) {
+  const exact = resolveStudentPlan(student, financeConfig, pay);
+  if (exact) return { plan: exact, how: 'exato' };
+  const raw = String(student?.plan || pay?.plan_name || '').trim();
+  if (!raw) return { plan: null, how: '' };
+  const plans = Array.isArray(financeConfig?.plans) ? financeConfig.plans : [];
+  const key = normPlan(raw);
+  const byNorm = plans.find((p) => normPlan(p.name) === key);
+  if (byNorm) return { plan: byNorm, how: 'nome aproximado' };
+  if (!/\b(adulto|infantil|crianca|kids)\b/.test(key)) {
+    const t = normPlan(student?.type);
+    const age = t === 'adulto' ? 'adulto' : t ? 'infantil' : '';
+    const byType = age && plans.find((p) => normPlan(p.name) === `${key} ${age}`);
+    if (byType) return { plan: byType, how: `pelo tipo do aluno (${student.type})` };
+  }
+  return { plan: null, how: 'sem correspondência no catálogo' };
+}
+
 const eq = (attr, value) => JSON.stringify({ method: 'equal', attribute: attr, values: [value] });
 
 function cell(v) {
@@ -95,18 +127,21 @@ for (const academy of academies) {
   for (const s of students) {
     Object.keys(s).forEach((k) => k !== '$permissions' && studentKeys.add(k));
     const pay = lastPaymentByStudent.get(s.$id) || null;
-    const plan = resolveStudentPlan(s, financeConfig, pay);
+    const { plan, how } = matchPlan(s, financeConfig, pay);
+    // Para o cálculo de preço, usa o nome do catálogo encontrado (não altera o banco).
+    const sForPrice = plan ? { ...s, plan: plan.name } : s;
     rows.push({
       student: s,
       extra: {
         academia: academy.name || '',
         academia_id: academy.$id,
         plano_catalogo_nome: plan?.name || '',
+        plano_correspondencia: how,
         plano_catalogo_preco: money(plan?.price),
         plano_catalogo_isento: plan?.isExempt ? 'sim' : '',
         plano_catalogo_json: plan || '',
-        preco_base_aluno: money(resolveStudentPlanBasePrice(s, financeConfig, pay)),
-        preco_final_aluno: money(resolveStudentPlanFinalPrice(s, financeConfig, pay)),
+        preco_base_aluno: money(resolveStudentPlanBasePrice(sForPrice, financeConfig, pay)),
+        preco_final_aluno: money(resolveStudentPlanFinalPrice(sForPrice, financeConfig, pay)),
         ultima_mensalidade_mes: pay?.reference_month || '',
         ultima_mensalidade_status: pay?.status || '',
         ultima_mensalidade_valor_previsto: money(pay?.expected_amount),
