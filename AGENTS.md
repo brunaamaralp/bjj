@@ -63,6 +63,10 @@ Subpastas em `/api/` não contam como função separada se o arquivo pai já exi
 
 Deploy falha silenciosamente ou functions são truncadas sem aviso.
 
+## Hospedagem alternativa (Netlify)
+
+O mesmo código roda no Netlify via `netlify.toml`, `netlify/functions/` e `lib/hosting/` (rotas lidas do `vercel.json`, crons por dispatcher a cada 15 min). Novas rotas continuam só no `vercel.json`. Passo a passo, limitações (10 s por chamada no plano gratuito) e segredos: [docs/netlify.md](docs/netlify.md).
+
 ## Mensagens WhatsApp — armazenamento e gatilhos de migração
 
 **Estado atual (não migrar por padrão):** histórico em `conversations.messages` (JSON string, **máx. 65.535 bytes** no schema Appwrite) + cache `messages_recent` (32.768 bytes). Sem coleção `conversation_messages` em produção. Mapa completo: [docs/data-model.md](docs/data-model.md) § Conversas.

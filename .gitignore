@@ -81,3 +81,9 @@ tmp/
 .vercel
 .worktrees/
 .env*
+
+# Netlify CLI (build local)
+.netlify/
+
+# Exportações locais com dados pessoais (não versionar)
+exports/
