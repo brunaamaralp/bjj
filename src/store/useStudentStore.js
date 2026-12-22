@@ -12,6 +12,11 @@ import { serializePayerAliases } from '../lib/studentPayerAliases.js';
 import { serializeBeltHistory } from '../lib/beltHistory.js';
 import { fetchStudentsList } from '../lib/studentsApi.js';
 import {
+  excludeStaffProfiles,
+  normalizeProfileKind,
+  normalizeStaffProfileRole,
+} from '../../lib/staffProfile.js';
+import {
   findActiveStudentByPhone,
   studentPhoneDuplicateError,
 } from '../lib/studentPhoneDuplicate.js';
@@ -216,6 +221,8 @@ function updatesToStudentPatch(updates) {
   if (u.studentStatus !== undefined) {
     copyIf('student_status', String(u.studentStatus || '').trim() || STUDENT_STATUS.ACTIVE);
   }
+  if (u.profileKind !== undefined) copyIf('profile_kind', normalizeProfileKind(u.profileKind));
+  if (u.staffRole !== undefined) copyIf('staff_role', normalizeStaffProfileRole(u.staffRole) || null);
   if (u.exitReason !== undefined) copyIf('exit_reason', String(u.exitReason || '').trim());
   if (u.exitDate !== undefined) {
     const ed = String(u.exitDate || '').trim().slice(0, 10);
@@ -307,6 +314,8 @@ async function listStudentsFromAppwrite(academyId, queryOpts, { reset, cursor })
   if (postFilterStatus) {
     students = filterMappedStudentsByListStatus(students, queryOpts.studentStatus);
   }
+  // Professores usam o mesmo cadastro, mas ficam fora da lista de alunos.
+  students = excludeStaffProfiles(students);
   const lastId = docs.length ? docs[docs.length - 1].$id : null;
   const pageFull = docs.length === STUDENTS_PAGE_SIZE;
   return {
@@ -452,7 +461,7 @@ export const useStudentStore = create((set, get) => ({
             signal,
           });
           listResult = {
-            students: listRes.items,
+            students: excludeStaffProfiles(listRes.items),
             total: listRes.total,
             nextCursor: listRes.next_cursor,
             hasMore: Boolean(listRes.next_cursor),
