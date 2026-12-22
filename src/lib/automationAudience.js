@@ -2,8 +2,6 @@ import { enrollmentDateYmd, enrollmentIngressYmd, formatLocalYmd } from './stude
 import { parseFinanceConfigRaw } from './financeConfigStorage.js';
 import { resolveAcademyTurmaLabels } from './academyTurmas.js';
 import { parseAutomationsConfig, serializeAutomationsConfig } from './useAutomations.js';
-import { databases, DB_ID, ACADEMIES_COL } from './appwrite.js';
-import { getAcademyDocument, invalidateAcademyDocumentCache } from './getAcademyDocument.js';
 import { logAudienceResult } from './automationAudienceLog.js';
 
 const TENURE_NOVATO_MAX_DAYS = 60;
@@ -248,6 +246,11 @@ export async function mergeAutomationsTriggerPatch(academyId, triggerKey, patch)
   if (!academyId || !triggerKey) {
     throw new Error('academyId e triggerKey são obrigatórios');
   }
+  // Import dinâmico: este módulo também é usado no servidor (filtro de público
+  // em runAttendanceRetentionCron), onde o cliente Appwrite do frontend
+  // (import.meta.env) não existe e quebraria o carregamento.
+  const [{ databases, DB_ID, ACADEMIES_COL }, { getAcademyDocument, invalidateAcademyDocumentCache }] =
+    await Promise.all([import('./appwrite.js'), import('./getAcademyDocument.js')]);
   const doc = await getAcademyDocument(academyId);
   const parsed = parseAutomationsConfig(doc.automations_config || '');
   const current = parsed[triggerKey] || {};
