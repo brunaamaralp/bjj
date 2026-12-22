@@ -1,0 +1,49 @@
+# Hospedagem alternativa do Nave no Netlify (ver docs/netlify.md).
+# A Vercel continua usando vercel.json; este arquivo não interfere nela.
+
+[build]
+  # Só o frontend Vite. O `next build` do script "build" não é usado em produção.
+  command = "npx vite build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # O projeto tem Next.js no package.json, mas o app em produção é o Vite.
+  # Impede o Netlify de ativar o plugin de Next.js automaticamente.
+  NETLIFY_NEXT_PLUGIN_SKIP = "true"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  # Fontes do pdfkit (PDFs de recibo/contrato), como no "includeFiles" do vercel.json.
+  # O Chromium (~70 MB) fica de fora: só é usado com VERCEL=1 (PDF de contrato
+  # fiel ao HTML). No Netlify o código já cai no gerador pdfkit, e o pacote
+  # precisa ficar abaixo do limite de tamanho de function.
+  included_files = [
+    "node_modules/pdfkit/js/data/**",
+    "!node_modules/@sparticuz/chromium/**",
+  ]
+
+# A API (/api/*, /push, /result, /v1/webhooks/*) é atendida pela function
+# netlify/functions/api.mjs, que declara essas rotas no próprio arquivo.
+
+# SPA: qualquer rota que não seja arquivo estático abre o index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
