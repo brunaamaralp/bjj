@@ -7,6 +7,7 @@ export const REPORT_TABS = new Set([
   'loja',
   'estoque',
   'atividade',
+  'recuperacao',
 ]);
 
 export const REPORT_TAB_ITEMS_BASE = [
@@ -18,6 +19,7 @@ export const REPORT_TAB_ITEMS_BASE = [
   { id: 'loja', label: 'Vendas' },
   { id: 'estoque', label: 'Estoque' },
   { id: 'atividade', label: 'Atividade' },
+  { id: 'recuperacao', label: 'Recuperação' },
 ];
 
 export function getReportTabItems({ hasFinance, hasSales, hasInventory, hasAttendance }) {
@@ -41,6 +43,7 @@ export function normalizeReportTabParam(raw) {
   if (t === 'movimentacoes') return 'estoque';
   if (t === 'vendas') return 'loja';
   if (t === 'aulas' || t === 'staff') return 'aulas-staff';
+  if (t === 'recuperacao' || t === 'recuperação') return 'recuperacao';
   return REPORT_TABS.has(t) ? t : null;
 }
 

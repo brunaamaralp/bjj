@@ -14,6 +14,7 @@ import reportsByStudentHandler from '../lib/server/reportsByStudentHandler.js';
 import auditFeedHandler from '../lib/server/auditFeedHandler.js';
 import attendanceRetentionHandler from '../lib/server/attendanceRetentionHandler.js';
 import attendanceFrequencyHandler from '../lib/server/attendanceFrequencyHandler.js';
+import recoveryReportHandler from '../lib/server/recoveryReportHandler.js';
 
 const ENDPOINT = process.env.APPWRITE_ENDPOINT || process.env.VITE_APPWRITE_ENDPOINT || 'https://sfo.cloud.appwrite.io/v1';
 const PROJECT_ID =
@@ -61,6 +62,9 @@ export default async function handler(req, res) {
   }
   if (route === 'attendance-retention') {
     return attendanceRetentionHandler(req, res);
+  }
+  if (route === 'recovery') {
+    return recoveryReportHandler(req, res);
   }
   if (route === 'attendance-frequency') {
     return attendanceFrequencyHandler(req, res);
