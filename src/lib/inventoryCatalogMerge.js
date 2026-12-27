@@ -200,9 +200,9 @@ export function formatCriticalSizesSummary(parent) {
   return `${critical} de ${total} ${unit}`;
 }
 
-/** Rótulo de mínimo sempre legível (sem traço ambíguo). */
+/** Valor do mínimo para exibição: número inteiro, ou "—" quando não há mínimo definido. */
 export function formatMinimumLabel(minimumLevel) {
   const n = Number(minimumLevel);
-  if (Number.isFinite(n) && n > 0) return `mín. ${Math.trunc(n)}`;
-  return 'sem mínimo';
+  if (Number.isFinite(n) && n > 0) return String(Math.trunc(n));
+  return '—';
 }

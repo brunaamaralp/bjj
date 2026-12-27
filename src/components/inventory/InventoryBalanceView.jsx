@@ -1,8 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   PackagePlus,
-  AlertTriangle,
-  AlertCircle,
   ChevronRight,
   ChevronDown,
   MoreHorizontal,
@@ -37,7 +35,6 @@ function StockStatusBadge({ status, item, onRegisterEntry }) {
     return <span className="inventory-status inventory-status--ok">{label}</span>;
   }
 
-  const Icon = status === 'critical' ? AlertCircle : AlertTriangle;
   const clickable = (status === 'critical' || status === 'reorder') && onRegisterEntry && item;
 
   if (clickable) {
@@ -51,7 +48,7 @@ function StockStatusBadge({ status, item, onRegisterEntry }) {
           onRegisterEntry(item);
         }}
       >
-        <Icon size={11} aria-hidden />
+        <span className="inventory-status__dot" aria-hidden />
         {label}
       </button>
     );
@@ -59,7 +56,7 @@ function StockStatusBadge({ status, item, onRegisterEntry }) {
 
   return (
     <span className={`inventory-status inventory-status--badge inventory-status--${status}`}>
-      <Icon size={11} aria-hidden />
+      <span className="inventory-status__dot" aria-hidden />
       {label}
     </span>
   );
@@ -168,6 +165,7 @@ function ParentActionsMenu({ parent, isOpen, onToggle, onClose, onConfigure, onA
 
 function MinCell({ value, editable, onConfigure }) {
   const label = formatMinimumLabel(value);
+  const hasMin = label !== '—';
   return (
     <td
       className={`inventory-table__col-min inventory-table__min text-small text-muted${editable ? ' inventory-table__min--editable' : ''}`}
@@ -179,7 +177,15 @@ function MinCell({ value, editable, onConfigure }) {
             }
           : undefined
       }
-      title={editable ? 'Clique para ajustar o mínimo' : label}
+      title={
+        editable
+          ? hasMin
+            ? 'Clique para ajustar o mínimo'
+            : 'Sem mínimo definido. Clique para definir'
+          : hasMin
+            ? `Mínimo: ${label}`
+            : 'Sem mínimo definido'
+      }
     >
       {label}
     </td>
@@ -427,7 +433,7 @@ export default function InventoryBalanceView({
                       <span className="inventory-th-with-hint">
                         Mín.
                         <Hint
-                          text="Quantidade mínima recomendada. Abaixo disso o status fica A repor; zerado fica Crítico."
+                          text="Quantidade mínima recomendada. Abaixo dela o status fica A repor; zerado fica Crítico. Sem mínimo (—), o item não é monitorado."
                           position="top"
                         />
                       </span>
@@ -436,7 +442,7 @@ export default function InventoryBalanceView({
                       <span className="inventory-th-with-hint">
                         Status
                         <Hint
-                          text="OK: saldo adequado. A repor: abaixo do mínimo. Crítico: sem estoque — clique no badge para registrar entrada."
+                          text="OK: saldo adequado. A repor: abaixo do mínimo. Crítico: zerado. Clique no alerta para registrar entrada."
                           position="top"
                         />
                       </span>
@@ -458,8 +464,6 @@ export default function InventoryBalanceView({
                       (parent.variants || []).some((v) => v.id === highlightItemId);
                     const rowClass = [
                       'inventory-table__row',
-                      parent.status === 'critical' ? 'inventory-row--critical' : '',
-                      parent.status === 'reorder' ? 'inventory-row--reorder' : '',
                       rowHighlight ? 'inventory-row--highlight' : '',
                     ]
                       .filter(Boolean)
@@ -580,8 +584,6 @@ export default function InventoryBalanceView({
                               const vClass = [
                                 'inventory-table__row',
                                 'inventory-table__row--variant',
-                                v.status === 'critical' ? 'inventory-row--critical' : '',
-                                v.status === 'reorder' ? 'inventory-row--reorder' : '',
                                 vHighlight ? 'inventory-row--highlight' : '',
                               ]
                                 .filter(Boolean)
@@ -674,8 +676,6 @@ export default function InventoryBalanceView({
                 const cardClass = [
                   'navi-mobile-card',
                   'inventory-mobile-card',
-                  parent.status === 'critical' ? 'inventory-mobile-card--critical' : '',
-                  parent.status === 'reorder' ? 'inventory-mobile-card--reorder' : '',
                   rowHighlight ? 'inventory-row--highlight' : '',
                 ]
                   .filter(Boolean)
@@ -723,7 +723,7 @@ export default function InventoryBalanceView({
                             Saldo: <strong>{parent.total_quantity}</strong>
                           </span>
                           {solo ? (
-                            <span>{formatMinimumLabel(soloVariant?.minimum_level)}</span>
+                            <span>Mín.: {formatMinimumLabel(soloVariant?.minimum_level)}</span>
                           ) : null}
                           <StockStatusBadge
                             status={parent.status}
@@ -762,12 +762,8 @@ export default function InventoryBalanceView({
                     {expanded && hasVariants ? (
                       <ul className="inventory-mobile-variants">
                         {variants.map((v) => {
-                          const vCritical = v.status === 'critical';
                           return (
-                            <li
-                              key={v.id}
-                              className={`inventory-mobile-variant${vCritical ? ' inventory-mobile-variant--critical' : ''}`}
-                            >
+                            <li key={v.id} className="inventory-mobile-variant">
                               <div className="inventory-mobile-variant__label">
                                 <strong title={variantSizeLabel(v)}>{variantSizeLabel(v)}</strong>
                               </div>
@@ -780,10 +776,10 @@ export default function InventoryBalanceView({
                                     onClick={() => onConfigureItem(v)}
                                     title="Clique para ajustar o mínimo"
                                   >
-                                    {formatMinimumLabel(v.minimum_level)}
+                                    Mín.: {formatMinimumLabel(v.minimum_level)}
                                   </button>
                                 ) : (
-                                  <span>{formatMinimumLabel(v.minimum_level)}</span>
+                                  <span>Mín.: {formatMinimumLabel(v.minimum_level)}</span>
                                 )}
                                 <StockStatusBadge
                                   status={v.status}
