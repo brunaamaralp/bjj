@@ -129,7 +129,6 @@ export default function ReportsEstoquePanel({ academyId, from, to, hasInventory,
       .filter((p) => {
         const stock = Number(p.current_stock) || 0;
         const min = Number(p.minimum_stock) || 0;
-        if (stock <= 0) return true;
         if (min > 0 && stock <= min) return true;
         return false;
       })
@@ -157,7 +156,6 @@ export default function ReportsEstoquePanel({ academyId, from, to, hasInventory,
       return list.filter((p) => {
         const stock = Number(p.current_stock) || 0;
         const min = Number(p.minimum_stock) || 0;
-        if (stock <= 0) return true;
         if (min > 0 && stock <= min) return true;
         const tone = daysStockTone(p);
         return tone === 'critical' || tone === 'stalled';
@@ -172,7 +170,6 @@ export default function ReportsEstoquePanel({ academyId, from, to, hasInventory,
     const criticalCount = products.filter((p) => {
       const stock = Number(p.current_stock) || 0;
       const min = Number(p.minimum_stock) || 0;
-      if (stock <= 0) return true;
       if (min > 0 && stock <= min) return true;
       return false;
     }).length;

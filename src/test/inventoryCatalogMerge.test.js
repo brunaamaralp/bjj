@@ -132,10 +132,10 @@ describe('inventoryCatalogMerge', () => {
     );
   });
 
-  it('formatMinimumLabel evita traço ambíguo', () => {
-    expect(formatMinimumLabel(5)).toBe('mín. 5');
-    expect(formatMinimumLabel(0)).toBe('sem mínimo');
-    expect(formatMinimumLabel(null)).toBe('sem mínimo');
-    expect(formatMinimumLabel(undefined)).toBe('sem mínimo');
+  it('formatMinimumLabel mostra o número ou um traço quando não há mínimo', () => {
+    expect(formatMinimumLabel(5)).toBe('5');
+    expect(formatMinimumLabel(0)).toBe('—');
+    expect(formatMinimumLabel(null)).toBe('—');
+    expect(formatMinimumLabel(undefined)).toBe('—');
   });
 });
