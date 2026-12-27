@@ -14,6 +14,7 @@ import {
   buildVariantsSavePayload,
   hasVariantsToSave,
   variantRowIsDirty,
+  variantComboKey,
 } from '../../lib/productCatalog';
 import { centsToNumber, formatBRLFromCents, maskFromNumber, parseMaskToCents } from '../../lib/moneyBr';
 import {
@@ -33,6 +34,12 @@ const VARIANT_SIZE_COLOR_READONLY_TITLE =
   'Tamanho e cor não podem ser alterados. Para mudar, remova esta variante e cadastre uma nova.';
 const VARIANT_SKU_READONLY_HINT = 'SKU não pode ser alterado após cadastro.';
 const VARIANT_DUP_INLINE_MSG = 'Combinação tamanho/cor já existe neste produto.';
+
+/** Preço opcional: campo apagado (ou zerado) volta a vazio = herda do produto pai. */
+function optionalPriceMask(raw) {
+  const cents = parseMaskToCents(raw);
+  return cents > 0 ? formatBRLFromCents(cents) : '';
+}
 
 function snapshotEditRowInitial(row) {
   return {
@@ -336,11 +343,11 @@ export default function ProductFormModal({
   initialStep = 1,
   categories,
   mode,
-  loading,
+  loading: loadingProp,
   catalogMode = 'legacy',
   defaultProductType = 'sale',
   allowedProductTypes = null,
-  onSave,
+  onSave: onSaveProp,
   // Props are accepted for API parity (used in other UIs).
   // eslint-disable-next-line no-unused-vars
   onDeactivate: _onDeactivate,
@@ -356,6 +363,22 @@ export default function ProductFormModal({
   const useEditWizard =
     parentVariantCatalog && isRealParent && Array.isArray(parentRow?.variants);
   const useVariantWizard = parentVariantCatalog && (isCreate || isDuplicate);
+
+  const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
+  const loading = Boolean(loadingProp) || submitting;
+  /** Um envio por vez: desabilita os botões e ignora clique repetido até a resposta. */
+  const onSave = async (...args) => {
+    if (submittingRef.current) return { ok: false, busy: true };
+    submittingRef.current = true;
+    setSubmitting(true);
+    try {
+      return await onSaveProp(...args);
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
+    }
+  };
 
   const [step, setStep] = useState(1);
   const isMobile = useMatchMobile();
@@ -537,10 +560,7 @@ export default function ProductFormModal({
       <button
         type="button"
         className="btn-outline"
-        onClick={() => {
-          setPartialSaveNotice(false);
-          onClose();
-        }}
+        onClick={requestClose}
         disabled={loading}
       >
         Fechar
@@ -618,7 +638,9 @@ export default function ProductFormModal({
     descricao: parentForm.descricao.trim(),
     sale_price: centsToNumber(parseMaskToCents(parentForm.saleMask)),
     cost_price: centsToNumber(parseMaskToCents(parentForm.costMask)),
-    rental_price: centsToNumber(parseMaskToCents(parentForm.rentalMask)),
+    rental_price: parentForm.rentalMask
+      ? centsToNumber(parseMaskToCents(parentForm.rentalMask))
+      : null,
     type: parentForm.type,
     is_for_sale: parentForm.is_for_sale,
     is_active: parentForm.is_active,
@@ -629,11 +651,16 @@ export default function ProductFormModal({
 
   const goStep2 = async () => {
     if (!parentForm.nome.trim() || !resolvedCategoria()) return;
-    setParentForm((f) => ({ ...f, categoria: resolvedCategoria() }));
+    const nextParentForm = { ...parentForm, categoria: resolvedCategoria() };
+    setParentForm(nextParentForm);
 
     if (useEditWizard) {
       const parentRes = await onSave(buildParentPayload(), { isEdit: true, isParent: true, phase: 'parent' });
       if (parentRes?.ok === false) return;
+      // Dados do produto já gravados: não pedir confirmação de descarte ao fechar.
+      if (initialSnapshotRef.current) {
+        initialSnapshotRef.current = { ...initialSnapshotRef.current, parentForm: nextParentForm };
+      }
     }
     setStep(2);
   };
@@ -736,8 +763,14 @@ export default function ProductFormModal({
     }
 
     if (useEditWizard && step === 2) {
+      if (!canSaveVariants) {
+        onClose();
+        return;
+      }
+
+      // Duplicatas antigas do cadastro não impedem salvar; só linhas novas repetidas.
       const dup = findDuplicateVariantIndexes(editVariants);
-      if (dup.size > 0) {
+      if ([...dup].some((i) => editVariants[i]?._isNew)) {
         setServerDupIndexes(dup);
         setSaveSummary('Remova os tamanhos duplicados antes de salvar.');
         return;
@@ -761,6 +794,8 @@ export default function ProductFormModal({
         setSaveSummary('Combinação tamanho/cor duplicada. Ajuste as linhas marcadas.');
         return;
       }
+
+      if (result?.busy) return;
 
       if (!result?.ok) {
         setSaveSummary(result?.erro || 'Não foi possível salvar as alterações.');
@@ -788,6 +823,11 @@ export default function ProductFormModal({
           result.errors
             .filter((err) => err.variant_id && (err.code === 'has_stock' || err.code === 'delete_failed'))
             .map((err) => err.variant_id)
+        );
+
+        // Tamanhos novos já gravados voltam com id: evita recriá-los no próximo salvar.
+        const persistedByCombo = new Map(
+          variantRowsFromProduct(result.product).map((p) => [variantComboKey(p.size, p.color), p])
         );
 
         const nextRows = editVariants
@@ -819,6 +859,10 @@ export default function ProductFormModal({
             if (errMsg) {
               return { ...r, _error: errMsg, _savedSuccess: false };
             }
+            const persisted = r._isNew
+              ? persistedByCombo.get(variantComboKey(r.size, r.color))
+              : null;
+            if (persisted) return { ...persisted, _savedSuccess: true };
             return {
               ...r,
               _error: '',
@@ -955,7 +999,7 @@ export default function ProductFormModal({
               value={row.priceOverrideMask}
               onChange={(e) =>
                 patchVariantRow(idx, {
-                  priceOverrideMask: formatBRLFromCents(parseMaskToCents(e.target.value)),
+                  priceOverrideMask: optionalPriceMask(e.target.value),
                 })
               }
             />
@@ -970,7 +1014,7 @@ export default function ProductFormModal({
               value={row.costOverrideMask}
               onChange={(e) =>
                 patchVariantRow(idx, {
-                  costOverrideMask: formatBRLFromCents(parseMaskToCents(e.target.value)),
+                  costOverrideMask: optionalPriceMask(e.target.value),
                 })
               }
             />
@@ -1143,7 +1187,7 @@ export default function ProductFormModal({
             value={row.priceOverrideMask || ''}
             onChange={(e) =>
               onPatch(idx, {
-                priceOverrideMask: formatBRLFromCents(parseMaskToCents(e.target.value)),
+                priceOverrideMask: optionalPriceMask(e.target.value),
               })
             }
           />
@@ -1235,7 +1279,11 @@ export default function ProductFormModal({
                     onClick={() => void goStep2()}
                     disabled={!parentForm.nome.trim() || !resolvedCategoria() || loading}
                   >
-                    {useEditWizard ? 'Salvar e ir para tamanhos' : 'Próximo: tamanhos'}
+                    {useEditWizard
+                      ? loading
+                        ? 'Salvando…'
+                        : 'Salvar e ir para tamanhos'
+                      : 'Próximo: tamanhos'}
                   </button>
                 </div>
               </>
@@ -1330,10 +1378,12 @@ export default function ProductFormModal({
                     ? isDuplicate
                       ? 'Duplicar produto'
                       : 'Criar produto'
-                    : 'Salvar alterações',
+                    : canSaveVariants
+                      ? 'Salvar alterações'
+                      : 'Concluir',
                   submitDisabled: useVariantWizard
                     ? loading || variants.length === 0 || createWizardDuplicateIndexes.size > 0
-                    : loading || !canSaveVariants,
+                    : loading,
                   submitTitle: useVariantWizard && createWizardDuplicateIndexes.size > 0
                     ? 'Corrija as variantes duplicadas antes de salvar.'
                     : undefined,
