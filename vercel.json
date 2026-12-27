@@ -99,6 +99,7 @@
     { "source": "/api/reports/audit-feed", "destination": "/api/reports.js?route=audit-feed" },
     { "source": "/api/reports/attendance-retention", "destination": "/api/reports.js?route=attendance-retention" },
     { "source": "/api/reports/attendance-frequency", "destination": "/api/reports.js?route=attendance-frequency" },
+    { "source": "/api/reports/recovery", "destination": "/api/reports.js?route=recovery" },
     { "source": "/api/students/retention-action", "destination": "/api/leads.js?route=students&action=retention-action" },
     { "source": "/api/students/list", "destination": "/api/leads.js?route=students&action=list" },
     { "source": "/api/students/:id/profile", "destination": "/api/leads.js?route=students&action=profile&student_id=$1" },

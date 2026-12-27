@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
+import React, { lazy, Suspense, useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useLeadStore } from '../store/useLeadStore';
 import { resolveHubTab } from '../lib/hubTabs';
@@ -11,6 +11,7 @@ import PageHeader from '../components/layout/PageHeader.jsx';
 import ReportsPeriodToolbar from '../components/reports/ReportsPeriodToolbar.jsx';
 import ReportsDrillDialog from '../components/reports/ReportsDrillDialog.jsx';
 import ReportsTabPanels from '../components/reports/ReportsTabPanels.jsx';
+import PageSkeleton from '../components/shared/PageSkeleton.jsx';
 import { DRILL_LABELS } from '../lib/reportsFunnelUtils.js';
 import {
     getDefaultReportTab,
@@ -29,6 +30,8 @@ import { fetchTeamMemberships } from '../lib/teamApi.js';
 import { isAttendanceConfigured } from '../lib/attendance.js';
 import { normalizeReportsOperatorTeam } from '../lib/reportsOperatorTeam.js';
 import '../components/reports/reports.css';
+
+const ReportsRecuperacaoPanel = lazy(() => import('../components/reports/ReportsRecuperacaoPanel.jsx'));
 
 function ReportsPeriodToolbarBridge({
     isLeadReportTab,
@@ -429,6 +432,12 @@ export default function Reports() {
                     onFinanceLoadingChange={setFinanceRefreshing}
                         />
                     </ReportsExportSlotProvider>
+                ) : null}
+
+                {activeTab === 'recuperacao' ? (
+                    <Suspense fallback={<PageSkeleton variant="cards" rows={4} />}>
+                        <ReportsRecuperacaoPanel academyId={academyId} />
+                    </Suspense>
                 ) : null}
 
                 <ReportsDrillDialog

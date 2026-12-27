@@ -5,10 +5,10 @@
 | **id** | `analise.relatorios.indicadores` |
 | **módulo** | Análise |
 | **personas** | owner, admin |
-| **rotas** | `/reports`, `/reports?tab=funil\|alunos\|financeiro\|loja\|estoque` |
+| **rotas** | `/reports`, `/reports?tab=funil\|alunos\|financeiro\|loja\|estoque\|recuperacao` |
 | **pré-requisitos** | Academia com dados no período; abas financeiro/loja/estoque exigem módulos ativos |
 | **status** | revisado (código) |
-| **última revisão** | 2026-07-12 |
+| **última revisão** | 2026-12-27 |
 | **validação** | [VALIDATION.md](../VALIDATION.md) |
 
 **Specs relacionadas:** [2026-09-24-experimental-professor-report-design.md](../../superpowers/specs/2026-09-24-experimental-professor-report-design.md)
@@ -37,6 +37,7 @@ flowchart TD
   tab -->|financeiro| fin[ReportsFinancePanel lazy]
   tab -->|loja| loja[ReportsLojaPanel + filtro operador]
   tab -->|estoque| est[ReportsEstoquePanel]
+  hub -->|recuperacao| rec[ReportsRecuperacaoPanel<br/>GET api/reports/recovery]
   funnel --> drill[Drill dialog KPI]
   funnel --> export[Export CSV owner-aware]
 ```
@@ -61,6 +62,9 @@ flowchart TD
 | 11 | Estoque | `ReportsEstoquePanel` | Movimentações/resumo | Requer `modules.inventory` |
 | 12 | Header | Atualizar | Refresh manual | Funil/alunos: `fetchReport(true)`; financeiro: `financeRefreshNonce` |
 | 13 | Erro | `ErrorBanner` | Tentar novamente | Retry fetch |
+| 14 | Recuperação | `ReportsRecuperacaoPanel` | Ver quem recuperar (sem toolbar de período; filtro de ano das experimentais) | `GET /api/reports/recovery`: experimentais do ano sem matrícula (compareceu / agendou e não foi) + ex-alunos de qualquer ano; exclui ativos e matrículas do mês (id e telefone) e pedido de não contato escrito nas notas |
+| 14b | Recuperação | Quadro **Motivos registrados** | Clique no motivo | Filtra a tabela; motivo classificado só pelo texto gravado (`lib/recoveryReport.js`) |
+| 14c | Recuperação | Tabela **Contatos** | Filtros grupo/motivo/busca; **Exportar CSV** | Uma linha por pessoa; `Grupo tel.` igual = mesmo número (uma mensagem). Telefone/responsável e export só para owner |
 
 ### Abas e visibilidade por módulo
 
@@ -71,6 +75,7 @@ flowchart TD
 | `financeiro` | Não | `modules.finance === true` |
 | `loja` | Não | `modules.sales === true` |
 | `estoque` | Não | `modules.inventory === true` |
+| `recuperacao` | Sim | Contatos e export só owner (demais veem nomes e totais) |
 
 ### Aliases legados de `?tab=`
 
@@ -78,6 +83,7 @@ flowchart TD
 |---|---|
 | `vendas` | `loja` |
 | `movimentacoes` | `estoque` |
+| `recuperação` (com acento) | `recuperacao` |
 | `visao-geral`, `operador` | redirect ao default |
 
 ---
@@ -111,6 +117,8 @@ flowchart TD
 4. [ ] `?tab=estoque` só com inventory
 5. [ ] `?tab=financeiro` — gestor: trend, drill, MDR, gráfico semanal, metas RAG; membro: banner basic
 6. [ ] Tab inválida → redirect para default permitido
+7. [ ] `?tab=recuperacao` — owner vê telefone e exporta CSV; admin/membro vê `•••` e export desabilitado
+8. [ ] Recuperação: mesmo `Grupo tel.` para pessoas diferentes no mesmo número; mesma pessoa duplicada (mesmo telefone + primeiro nome) aparece uma vez
 
 ### Estados de erro conhecidos
 
@@ -125,7 +133,7 @@ flowchart TD
 
 **Saudável:** abas respeitam módulos; período único compartilhado nas abas com toolbar; multi-tenant estrito na API.
 
-**Regressão:** alias `vendas` quebra; financeiro visível sem módulo; drill vazio com KPI > 0; export vaza telefone para member.
+**Regressão:** alias `vendas` quebra; Recuperação lista aluno ativo ou mostra telefone para não-owner; financeiro visível sem módulo; drill vazio com KPI > 0; export vaza telefone para member.
 
 ---
 
@@ -174,5 +182,6 @@ flowchart TD
 | Data | Autor | Mudança |
 |---|---|---|
 | 2026-06-15 | — | Criação inicial |
+| 2026-12-27 | — | Aba Recuperação (experimentais sem matrícula + ex-alunos, motivos, grupo de telefone, CSV owner) |
 | 2026-07-12 | — | Aba Financeiro Fase 3: gráfico semanal, metas Recebido/Despesas (spec 2026-07-12) |
 | 2026-07-12 | — | Aba Financeiro Fase 2: trend, drill, MDR, refresh header, export expandido (spec 2026-07-12) |
