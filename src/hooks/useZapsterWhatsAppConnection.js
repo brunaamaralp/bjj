@@ -5,6 +5,8 @@ import {
   subscribeAppwriteRealtime,
 } from '../lib/appwriteRealtime.js';
 import { fetchWithBillingGuard } from '../lib/billingBlockedFetch';
+import { useLeadStore } from '../store/useLeadStore';
+import { WHATSAPP_PAUSED_MESSAGE } from '../../lib/whatsappPause.js';
 import { useUiStore } from '../store/useUiStore';
 import { normalizeWaPhoneDigits } from '../../lib/zapsterInstancePhone.js';
 import { friendlyError } from '../lib/errorMessages.js';
@@ -205,6 +207,12 @@ export function useZapsterWhatsAppConnection(academyId, options = {}) {
   useEffect(() => {
     onRegisterWebhooksResultRef.current = options?.onRegisterWebhooksResult;
   }, [options?.onRegisterWebhooksResult]);
+  /** Pausa geral da academia: nenhuma chamada à Zapster enquanto ligada. */
+  const waPaused = useLeadStore((s) => s.modules?.whatsappPaused === true);
+  const waPausedRef = useRef(waPaused);
+  useEffect(() => {
+    waPausedRef.current = waPaused;
+  }, [waPaused]);
   const [waLoading, setWaLoading] = useState(false);
   const [waInfo, setWaInfo] = useState({ instance_id: null, status: 'disconnected', qrcode: null, phone: null });
   const [waTokenMissing, setWaTokenMissing] = useState(false);
@@ -352,7 +360,7 @@ export function useZapsterWhatsAppConnection(academyId, options = {}) {
         academyId: aid
       });
     }
-    if (!aid) return;
+    if (!aid || waPausedRef.current) return;
     if (isFetchingWaInfoRef.current) {
       fetchWaPendingRef.current = { silent, quiet, skipAutoRecover };
       return;
@@ -1068,6 +1076,10 @@ export function useZapsterWhatsAppConnection(academyId, options = {}) {
       setConnectionError(message);
       return;
     }
+    if (waPausedRef.current) {
+      useUiStore.getState().addToast({ type: 'info', message: WHATSAPP_PAUSED_MESSAGE });
+      return;
+    }
     setConnectionError('');
     setWaSyncing(true);
     useUiStore.getState().addToast({ type: 'info', message: 'Sincronização iniciada…' });
@@ -1205,6 +1217,10 @@ export function useZapsterWhatsAppConnection(academyId, options = {}) {
       setWaStatusChecked(false);
       return;
     }
+    if (waPaused) {
+      setWaQrShown(false);
+      return;
+    }
     const cached = readWaConnectionCache(academyId);
     setWaQrShown(false);
     setWaQrLoadFailedOnce(false);
@@ -1224,7 +1240,7 @@ export function useZapsterWhatsAppConnection(academyId, options = {}) {
     if (!options?.deferInitialFetch) {
       void fetchWaInfo({ silent: true });
     }
-  }, [academyId, fetchWaInfo, options?.deferInitialFetch]);
+  }, [academyId, fetchWaInfo, options?.deferInitialFetch, waPaused]);
 
   useEffect(() => {
     if (!options?.watchAcademyStatus && !options?.statusPollWhileMounted) return;
@@ -1324,8 +1340,11 @@ export function useZapsterWhatsAppConnection(academyId, options = {}) {
   }, []);
 
   const waStatus = useMemo(
-    () => resolveWhatsAppIntegrationStatus(academyWaStatus, waInfo?.status, waInfo?.instance_id),
-    [academyWaStatus, waInfo?.status, waInfo?.instance_id]
+    () =>
+      waPaused
+        ? 'offline'
+        : resolveWhatsAppIntegrationStatus(academyWaStatus, waInfo?.status, waInfo?.instance_id),
+    [waPaused, academyWaStatus, waInfo?.status, waInfo?.instance_id]
   );
 
   const waConnected = waStatus === 'connected';
@@ -1365,9 +1384,10 @@ export function useZapsterWhatsAppConnection(academyId, options = {}) {
   return {
     waInfo,
     waStatus,
+    waPaused,
     waLoading,
-    waStatusChecked,
-    waTokenMissing,
+    waStatusChecked: waStatusChecked || (waPaused && Boolean(academyId)),
+    waTokenMissing: waTokenMissing && !waPaused,
     waQrError,
     waQrShown,
     waQrLoadFailedOnce,

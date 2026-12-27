@@ -40,7 +40,7 @@ Coleções (Collections)
   - Provisionar: `node scripts/provision_products_schema.js` (defina `PRODUCTS_COL`, `PRODUCT_VARIANTS_COL`, `STOCK_ITEMS_COL`)
   - Atributos: name, description, category, sale_price, cost_price, type (`sale`|`supply`|`rental`), is_for_sale, is_active, image_url, academy_id, created_at
 - PRODUCT_VARIANTS_COL (Variantes / SKU de estoque)
-  - Atributos: product_id, size, color, sku, current_quantity, minimum_level, unit, academy_id, legacy_stock_item_id, is_active, last_updated, notes, **average_cost** (float, default 0), **last_purchase_cost** (float, default 0)
+  - Atributos: product_id, size, color, sku, current_quantity, minimum_level, unit, academy_id, legacy_stock_item_id, is_active, last_updated, last_checked (string 64, opcional — conferência; sem ele, usa `academy_events`), notes, **average_cost** (float, default 0), **last_purchase_cost** (float, default 0)
   - Provisionar custo médio + CMV: `npm run provision:inventory-cost`
 - STOCK_MOVES_COL (Movimentações de Estoque)
   - Atributos: item_estoque_id (string), tipo (string: "entrada" | "saida_venda" | "reversao_venda" etc.), quantidade (number), referencia_id (string), motivo (string), usuario_id (string), purchase_price (float, opcional em entrada), payment_method (string, opcional), financial_tx_id (string, opcional — vínculo Caixa), quantity_before (integer, opcional — snapshot WAC), average_cost_before (float, opcional), corrected_by_move_id (string, opcional — ajuste de correção), academy_id (string), $createdAt (padrão)

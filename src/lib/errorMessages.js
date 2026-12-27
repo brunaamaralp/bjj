@@ -102,6 +102,9 @@ const ERROR_MAP = {
   payables_failed: 'Não foi possível carregar as contas a pagar. Tente novamente.',
   reconcile_failed: 'Não foi possível verificar os lançamentos. Tente novamente.',
 
+  stock_check_storage_missing:
+    'Conferência indisponível: falta o campo last_checked nas variantes de produto do banco.',
+
   // Empréstimo de kimono (recepção)
   kimono_loans_collection_missing:
     'Empréstimos de kimono ainda não estão ativos no banco. Rode o script de schema (verify-and-fix-schema).',

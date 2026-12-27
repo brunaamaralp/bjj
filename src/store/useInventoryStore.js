@@ -92,17 +92,24 @@ export const useInventoryStore = create((set, get) => ({
     }
   },
 
-  checkItem: async (item_estoque_id) => {
-    set({ loading: true, error: null });
+  /** Marca/desmarca na hora e desfaz se o servidor recusar; não recarrega a lista. */
+  checkItem: async (item_estoque_id, checked = true) => {
+    const patch = (last_checked) =>
+      set((state) => ({
+        items: state.items.map((it) => (it.id === item_estoque_id ? { ...it, last_checked } : it)),
+      }));
+    const previous = get().items.find((it) => it.id === item_estoque_id)?.last_checked || '';
+    set({ error: null });
+    patch(checked ? new Date().toISOString() : '');
     try {
       const data = await inventoryFetch('/api/inventory', {
         method: 'POST',
-        body: JSON.stringify({ action: 'check', item_estoque_id }),
+        body: JSON.stringify({ action: 'check', item_estoque_id, checked }),
       });
-      set({ loading: false });
       return data;
     } catch (e) {
-      set({ error: friendlyError(e, 'action'), loading: false });
+      patch(previous);
+      set({ error: friendlyError(e, 'action') });
       return null;
     }
   },

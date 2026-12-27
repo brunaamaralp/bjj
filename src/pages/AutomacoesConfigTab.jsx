@@ -62,7 +62,7 @@ export default function AutomacoesConfigTab({
 
   const canEdit = canEditWhatsappTemplates(userId, academyDoc, membership);
 
-  const { waStatus, waStatusChecked, waInfo } = useZapsterWhatsAppConnection(academyId, {
+  const { waStatus, waStatusChecked, waInfo, waPaused } = useZapsterWhatsAppConnection(academyId, {
     deferInitialFetch: true,
     statusPollWhileMounted: true,
     watchAcademyStatus: true,
@@ -146,10 +146,11 @@ export default function AutomacoesConfigTab({
         templatesMap,
         waConnected: waIntegrationConnected,
         waOfflineUi,
+        waPaused,
         waStatusChecked,
         hasZapsterInstance: Boolean(waInfo?.instance_id),
       }),
-    [automationsConfig, templatesMap, waIntegrationConnected, waOfflineUi, waStatusChecked, waInfo?.instance_id]
+    [automationsConfig, templatesMap, waIntegrationConnected, waOfflineUi, waPaused, waStatusChecked, waInfo?.instance_id]
   );
 
   const persistAutomations = useCallback(

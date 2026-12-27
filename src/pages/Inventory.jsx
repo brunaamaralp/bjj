@@ -14,8 +14,8 @@ import InventoryBalanceView from '../components/inventory/InventoryBalanceView';
 import InventoryMovesPanel from '../components/inventory/InventoryMovesPanel';
 import InventoryConfigureModal from '../components/inventory/InventoryConfigureModal';
 import InventoryEntryModal from '../components/inventory/InventoryEntryModal';
-import InventoryCheckModal from '../components/inventory/InventoryCheckModal';
 import InventoryAdjustModal from '../components/inventory/InventoryAdjustModal';
+import { isCheckedToday } from '../lib/stockCheck.js';
 import { formatAdjustToast } from '../lib/inventoryAdjust';
 import { mergeCatalogWithInventoryItems } from '../lib/inventoryCatalogMerge.js';
 import { lojaEstoqueTabParams, resolveInventorySubtab } from '../lib/lojaInventoryTabs.js';
@@ -52,7 +52,7 @@ const Inventory = () => {
   const parentProducts = useProductsStore((s) => s.products);
   const [configItem, setConfigItem] = useState(null);
   const [entryItem, setEntryItem] = useState(null);
-  const [checkTarget, setCheckTarget] = useState(null);
+  const [checkPendingIds, setCheckPendingIds] = useState(() => new Set());
   const [adjustItem, setAdjustItem] = useState(null);
   const [adjustSaving, setAdjustSaving] = useState(false);
   const [movesPanelTab, setMovesPanelTab] = useState('historico');
@@ -144,16 +144,23 @@ const Inventory = () => {
     await useInventoryStore.getState().listMoves({});
   };
 
-  const confirmCheck = async () => {
-    if (!checkTarget) return;
-    const out = await checkItem(checkTarget.id);
-    if (!out) {
-      addToast({ type: 'error', message: useInventoryStore.getState().error || 'Erro na conferência' });
-      return;
+  const toggleCheck = async (variants, checked) => {
+    const ids = variants
+      .filter((v) => isCheckedToday(v.last_checked) !== checked)
+      .map((v) => v.id);
+    if (!ids.length) return;
+    setCheckPendingIds((prev) => new Set([...prev, ...ids]));
+    try {
+      const results = await Promise.all(ids.map((id) => checkItem(id, checked)));
+      if (results.some((r) => !r)) {
+        addToast({
+          type: 'error',
+          message: useInventoryStore.getState().error || 'Não foi possível salvar a conferência.',
+        });
+      }
+    } finally {
+      setCheckPendingIds((prev) => new Set([...prev].filter((id) => !ids.includes(id))));
     }
-    addToast({ type: 'success', message: `Conferência registrada para ${checkTarget.nome}` });
-    setCheckTarget(null);
-    await refresh();
   };
 
   const onMoveSuccess = async () => {
@@ -252,7 +259,8 @@ const Inventory = () => {
           highlightItemId={highlightItemId}
           onRefresh={refresh}
           onRegisterEntry={handleRegisterEntry}
-          onRequestCheck={(item) => setCheckTarget(item)}
+          onToggleCheck={(variants, checked) => void toggleCheck(variants, checked)}
+          checkPendingIds={checkPendingIds}
           onConfigureItem={openConfigItem}
           onAdjustItem={openAdjustItem}
         />
@@ -293,14 +301,6 @@ const Inventory = () => {
         modulesFinance={modules?.finance === true}
         onClose={() => setEntryItem(null)}
         onSubmit={submitEntry}
-      />
-
-      <InventoryCheckModal
-        open={Boolean(checkTarget)}
-        item={checkTarget}
-        loading={loading}
-        onClose={() => setCheckTarget(null)}
-        onConfirm={() => void confirmCheck()}
       />
 
       <InventoryAdjustModal

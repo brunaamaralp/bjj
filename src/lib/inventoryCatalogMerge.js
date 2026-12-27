@@ -37,6 +37,7 @@ function enrichVariant(v, inv) {
     minimum_level: min,
     status: getVariantStockStatus(qty, min),
     unit: inv?.unit ?? v.unit,
+    last_checked: inv?.last_checked ?? v.last_checked ?? '',
     average_cost: inv?.average_cost ?? v.average_cost,
     last_purchase_cost: inv?.last_purchase_cost ?? v.last_purchase_cost,
     image_url: String(inv?.image_url || v.image_url || '').trim(),

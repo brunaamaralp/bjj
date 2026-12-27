@@ -3,6 +3,7 @@
  * Rotas Zapster: ?route=webhook | ?route=instances (rewrites em vercel.json).
  * Rotas WhatsApp: ?action=send | reconcile | cancel | …
  */
+import { isWhatsappPaused, WHATSAPP_PAUSED_MESSAGE, WHATSAPP_PAUSED_REASON } from '../lib/whatsappPause.js';
 import { Account, Client, Databases, ID, Permission, Query, Role, Teams } from 'node-appwrite';
 import { ensureAuth, ensureAcademyAccess } from '../lib/server/academyAccess.js';
 import { CONVERSATION_MESSAGES_STORE_MAX } from '../lib/constants.js';
@@ -76,10 +77,6 @@ function ensureConfigOk(res) {
   }
   if (!ACADEMIES_COL) {
     res.status(500).json({ sucesso: false, erro: 'ACADEMIES_COL não configurado' });
-    return false;
-  }
-  if (!ZAPSTER_TOKEN) {
-    res.status(500).json({ sucesso: false, erro: 'ZAPSTER_TOKEN ausente' });
     return false;
   }
   return true;
@@ -1038,6 +1035,14 @@ export default async function handler(req, res) {
       url: String(req.url || '').slice(0, 200),
     });
 
+    const waPaused = isWhatsappPaused(academyDoc);
+    if (waPaused && (action === 'reconcile' || (action === 'cancel' && !ZAPSTER_TOKEN))) {
+      return res.status(409).json({ sucesso: false, code: WHATSAPP_PAUSED_REASON, erro: WHATSAPP_PAUSED_MESSAGE });
+    }
+    if (!waPaused && !ZAPSTER_TOKEN) {
+      return res.status(500).json({ sucesso: false, erro: 'ZAPSTER_TOKEN ausente' });
+    }
+
     if (action === 'send') {
     if (req.method !== 'POST') {
       res.setHeader('Allow', 'POST');
@@ -1055,6 +1060,28 @@ export default async function handler(req, res) {
     const proactiveLeadId = String(req.body?.lead_id || req.body?.leadId || '').trim();
     if (!phone || (!text && !mediaUrl)) {
       return res.status(400).json({ sucesso: false, erro: 'Campos obrigatórios ausentes' });
+    }
+    if (waPaused) {
+      if (mediaUrl || sendAtRaw) {
+        return res.status(409).json({ sucesso: false, code: WHATSAPP_PAUSED_REASON, erro: WHATSAPP_PAUSED_MESSAGE });
+      }
+      // Envio humano: a pessoa conclui no próprio WhatsApp, sem passar pela Zapster.
+      const waMeUrl = buildWaMeUrl(phone, text);
+      if (!waMeUrl) return res.status(400).json({ sucesso: false, erro: 'Telefone inválido para abrir o WhatsApp.' });
+      try {
+        await appendOutboundToConversation(phone, academyId, academyDoc, text, { status: 'wa_me' });
+      } catch (e) {
+        return respondApiError(res, e, { tag: 'whatsapp/wa_me_append', context: 'save' });
+      }
+      return res.status(200).json({
+        sucesso: true,
+        enviado: false,
+        channel: 'wa_me',
+        wa_me_url: waMeUrl,
+        status: 'wa_me',
+        send_at: null,
+        message_id: null,
+      });
     }
     if (proactiveSend) {
       const gate = await checkProactiveWhatsappAllowed({

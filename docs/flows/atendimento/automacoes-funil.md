@@ -33,6 +33,8 @@ Em **Mensagens automáticas** (`/automacoes`), a equipe personaliza textos Whats
 
 Gatilhos de **evento no funil** (confirmação, falta no lead X) disparam para o lead do evento — **sem** filtro de audiência na UI (N/A).
 
+Com o [WhatsApp pausado](agente-ia-whatsapp.md#modo-whatsapp-pausado), nenhum gatilho envia, mesmo ligado.
+
 Wizard: modelos → WhatsApp → gatilhos. Processos da equipe: `/tarefas?tab=processos`.
 
 ---

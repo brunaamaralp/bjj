@@ -228,13 +228,13 @@ const App = () => {
     watchAcademyStatus: isOwnerNav && academyReady,
   });
   const waSetupDone = useMemo(() => {
-    if (!isOwnerNav) return true;
+    if (!isOwnerNav || ownerWaZap.waPaused) return true;
     return isWaSetupStepDone({
       waConnected: ownerWaZap.waConnected,
       waStatus: ownerWaZap.waStatus,
       instanceId: ownerWaZap.waInfo?.instance_id,
     });
-  }, [isOwnerNav, ownerWaZap.waConnected, ownerWaZap.waStatus, ownerWaZap.waInfo?.instance_id]);
+  }, [isOwnerNav, ownerWaZap.waPaused, ownerWaZap.waConnected, ownerWaZap.waStatus, ownerWaZap.waInfo?.instance_id]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;

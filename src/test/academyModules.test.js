@@ -18,6 +18,7 @@ describe('academyModules', () => {
       inventory: true,
       finance: false,
       aiEnabled: true,
+      whatsappPaused: false,
     });
   });
 
