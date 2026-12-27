@@ -239,12 +239,6 @@
   width: 112px;
 }
 
-@media (min-width: 768px) and (max-width: 1023px) {
-  .inventory-table .inventory-table__col-cat {
-    display: none;
-  }
-}
-
 .inventory-table__col-actions {
   width: 64px;
 }
@@ -1009,4 +1003,25 @@
 .inventory-moves-history__actions-col {
   width: 1%;
   white-space: nowrap;
+}
+
+/* Tablet: abre espaço para a coluna Conferido. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .inventory-page .inventory-table.products-table {
+    min-width: 0;
+  }
+
+  .inventory-table .inventory-table__col-name {
+    width: auto;
+    min-width: 0;
+  }
+
+  .inventory-table .inventory-table__col-size {
+    width: 80px;
+    min-width: 0;
+  }
+
+  .inventory-table .inventory-table__col-cat {
+    display: none;
+  }
 }
