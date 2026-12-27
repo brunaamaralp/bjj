@@ -38,12 +38,16 @@ export function resolveCurrentQuantity(item) {
   return legacyAvailable(item);
 }
 
-/** Status de estoque por variante (ou item avulso). */
+/**
+ * Status de estoque por variante (ou item avulso).
+ * Sem quantidade mínima definida (0 ou vazio), o item não é monitorado: nunca fica crítico.
+ */
 export function getVariantStockStatus(quantity, min) {
   const qty = Number(quantity ?? 0);
   const minQty = Number(min);
   const hasMin = Number.isFinite(minQty) && minQty > 0;
-  if (qty === 0) return 'critical';
+  if (!hasMin) return 'ok';
+  if (qty <= 0) return 'critical';
   if (hasMin && qty < minQty) return 'reorder';
   return 'ok';
 }

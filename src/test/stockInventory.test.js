@@ -30,11 +30,15 @@ describe('stockInventory', () => {
 
   it('getVariantStockStatus', () => {
     expect(getVariantStockStatus(10, 0)).toBe('ok');
+    expect(getVariantStockStatus(0, 0)).toBe('ok');
     expect(getVariantStockStatus(0, 5)).toBe('critical');
     expect(getVariantStockStatus(3, 5)).toBe('reorder');
     expect(getVariantStockStatus(5, 5)).toBe('ok');
     expect(getVariantStockStatus(6, 5)).toBe('ok');
-    expect(computeStockStatus(0, 0)).toBe('critical');
+    expect(computeStockStatus(0, 0)).toBe('ok');
+    expect(getVariantStockStatus(0, null)).toBe('ok');
+    expect(getVariantStockStatus(-1, 0)).toBe('ok');
+    expect(getVariantStockStatus(-1, 5)).toBe('critical');
   });
 
   it('aggregateParentStockStatus', () => {
