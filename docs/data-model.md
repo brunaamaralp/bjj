@@ -264,6 +264,8 @@ Implementação: `lib/pagbankSettings.js`, `lib/server/pagbankCrypto.js`, `lib/s
 | `conversations` | `phone_number` | — | Chave alternativa de thread |
 | `contracts` | `lead_id` | pessoa | Contrato de matrícula |
 
+**Professores no mesmo cadastro:** `students.profile_kind` = `aluno` (vazio/legado) ou `professor`, e `students.staff_role` = `professor` | `instructor`. O professor usa o mesmo `$id` em vendas (`aluno_id`), presença (`student_id`) e catraca (`controlid_user_id`), mas fica fora da lista de alunos, dos indicadores (relatórios, dashboard, retenção, frequência) e nunca é bloqueado na catraca por inadimplência. Regra única em `lib/staffProfile.js` (`isStaffProfile`); ids de professores para listas com `Query.select` em `lib/server/staffProfileIds.js`. Mensalidade segue o plano: professor sem plano não gera cobrança.
+
 **Campos só em `leads` (não migrar para `students`):** `label_ids`, `age`, `is_first_experience`, flags WhatsApp do funil.
 
 ### 4.3 Mensalidades → Caixa

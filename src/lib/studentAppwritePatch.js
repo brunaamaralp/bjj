@@ -32,6 +32,8 @@ export const OPTIONAL_STUDENT_PATCH_ATTRS = [
   'custom_answers_json',
   'exit_reason',
   'exit_date',
+  'profile_kind',
+  'staff_role',
 ];
 
 export function stripUnknownStudentPatch(patch, errorMessage = '') {

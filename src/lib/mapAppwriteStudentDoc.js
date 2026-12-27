@@ -6,6 +6,7 @@ import {
   STUDENT_CUSTOM_ANSWER_FIRST_EXPERIENCE_KEY,
 } from './leadStudentPayload.js';
 import { normalizeDiscountType } from './planBilling.js';
+import { normalizeProfileKind, normalizeStaffProfileRole } from '../../lib/staffProfile.js';
 
 function parseCustomAnswersJson(raw) {
   if (!raw || typeof raw !== 'string') return {};
@@ -50,6 +51,8 @@ export function mapAppwriteDocToStudent(doc) {
     phone: doc.phone,
     email: String(doc.email || '').trim(),
     type: doc.type || 'Adulto',
+    profileKind: normalizeProfileKind(doc.profile_kind ?? doc.profileKind),
+    staffRole: normalizeStaffProfileRole(doc.staff_role ?? doc.staffRole),
     turma: turmaRaw,
     className: turmaRaw,
     sexo: normalizeSexo(doc.sexo),

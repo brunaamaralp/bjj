@@ -85,3 +85,19 @@ describe('buildStudentsListDocumentQueries', () => {
     expect(queries.some((q) => String(q).includes('offset'))).toBe(true);
   });
 });
+
+describe('lista de professores', () => {
+  it('padrão é aluno e não filtra profile_kind no Appwrite', () => {
+    const opts = parseStudentsListQueryParams({});
+    expect(opts.profileKind).toBe('aluno');
+    const queries = buildStudentsListDocumentQueries('acad1', opts, 'turma').map(String);
+    expect(queries.some((q) => q.includes('profile_kind'))).toBe(false);
+  });
+
+  it('profile_kind=professor filtra só professores', () => {
+    const opts = parseStudentsListQueryParams({ profile_kind: 'professor' });
+    expect(opts.profileKind).toBe('professor');
+    const queries = buildStudentsListDocumentQueries('acad1', opts, 'turma').map(String);
+    expect(queries.some((q) => q.includes('profile_kind') && q.includes('professor'))).toBe(true);
+  });
+});

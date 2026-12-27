@@ -1,4 +1,5 @@
 import { isActiveStudent } from './studentStatus.js';
+import { isStaffProfile } from '../../lib/staffProfile.js';
 import {
   formatLocalYmd,
   enrollmentDateYmd,
@@ -135,7 +136,7 @@ export function conversionRatePercent(leadsInMonth, enrolledInMonth) {
 }
 
 export function countActiveStudents(students) {
-  return (students || []).filter((s) => isActiveStudent(s)).length;
+  return (students || []).filter((s) => isActiveStudent(s) && !isStaffProfile(s)).length;
 }
 
 export function countNeedHumanLeads(leads) {
