@@ -196,8 +196,11 @@ export function mapVariantDoc(doc, parent) {
     average_cost: Number(doc.average_cost ?? 0) || 0,
     last_purchase_cost: Number(doc.last_purchase_cost ?? 0) || 0,
     legacy_stock_item_id: String(doc.legacy_stock_item_id || '').trim() || null,
+    supplier: String(doc.supplier || '').trim(),
     notes: String(doc.notes || '').trim(),
     last_updated: doc.last_updated || doc.$updatedAt || '',
+    // undefined quando o atributo não existe na coleção (ver inventoryHandler).
+    last_checked: doc.last_checked === undefined ? undefined : doc.last_checked || '',
     display_label: variantDisplayLabel(parentName, { size, color }),
   };
   return row;
@@ -572,7 +575,7 @@ function maskToOptionalPrice(mask) {
 export function buildVariantsSavePayload(editVariants) {
   const payload = [];
   for (const r of editVariants || []) {
-    if (r._removed) continue;
+    if (r._removed || r._pendingDelete) continue;
     const norm = normalizeVariantEditRow(r);
     const price_override = maskToOptionalPrice(r.priceOverrideMask);
     const cost_override = maskToOptionalPrice(r.costOverrideMask);
@@ -586,6 +589,10 @@ export function buildVariantsSavePayload(editVariants) {
         sku: norm.sku,
         minimum_level: norm.minimum_level,
         initial_quantity: norm.initial_quantity,
+        initial_sale_quantity:
+          r.initial_sale_quantity != null ? norm.initial_sale_quantity : norm.initial_quantity,
+        initial_rental_quantity:
+          r.initial_rental_quantity != null ? norm.initial_rental_quantity : norm.initial_quantity,
         price_override,
         cost_override,
         supplier: supplier || undefined,
@@ -604,7 +611,7 @@ export function buildVariantsSavePayload(editVariants) {
       is_active: r.is_active !== false,
       price_override,
       cost_override,
-      supplier: supplier || undefined,
+      supplier,
     });
   }
   return payload;

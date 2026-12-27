@@ -9,6 +9,11 @@ export default defineConfig(({ mode }) => {
     env.VITE_API_BASE_URL || process.env.VITE_API_BASE_URL || 'http://localhost:3000'
 
   return {
+    define: {
+      // Web Analytics / Speed Insights só existem na Vercel; no Netlify o script
+      // /_vercel/* cai no index.html ("Unexpected token '<'").
+      __VERCEL_INSIGHTS__: JSON.stringify(process.env.NETLIFY !== 'true'),
+    },
     build: {
       chunkSizeWarningLimit: 500,
       rollupOptions: {

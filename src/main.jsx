@@ -1,3 +1,4 @@
+/* global __VERCEL_INSIGHTS__ */
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter as Router } from 'react-router-dom'
@@ -42,8 +43,8 @@ createRoot(document.getElementById('root')).render(
     <QueryClientProvider client={queryClient}>
       <Router>
         <App />
-        <SpeedInsights />
-        <Analytics />
+        {__VERCEL_INSIGHTS__ ? <SpeedInsights /> : null}
+        {__VERCEL_INSIGHTS__ ? <Analytics /> : null}
       </Router>
     </QueryClientProvider>
   </StrictMode>,

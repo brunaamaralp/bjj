@@ -18,6 +18,7 @@ import {
 } from '../../lib/automationUx.js';
 import AutomacoesReadinessBanner from './AutomacoesReadinessBanner.jsx';
 import AutomacoesTabIntroBanner from './AutomacoesTabIntroBanner.jsx';
+import WhatsAppPausedBanner from '../shared/WhatsAppPausedBanner.jsx';
 import AutomacoesZapsterOfflineBanner from './AutomacoesZapsterOfflineBanner.jsx';
 import AutomationPreviewLeadPicker from './AutomationPreviewLeadPicker.jsx';
 import AutomationAudienceSection from './AutomationAudienceSection.jsx';
@@ -445,6 +446,7 @@ const AutomacoesSection = ({
             style={{ animationDelay: '0.05s' }}
         >
             {showTabIntro ? <AutomacoesTabIntroBanner tabId="gatilhos" /> : null}
+            <WhatsAppPausedBanner className="mb-3" message="Nenhuma mensagem automática é enviada, mesmo com gatilhos ligados." />
             {readiness?.zapsterPartial ? <AutomacoesZapsterOfflineBanner /> : null}
             {!embeddedInLayout ? (
                 <h3 className="navi-section-heading" style={{ margin: '0 0 6px' }}>

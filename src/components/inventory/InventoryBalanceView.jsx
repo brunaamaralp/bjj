@@ -15,6 +15,8 @@ import {
   formatCriticalSizesSummary,
   formatMinimumLabel,
 } from '../../lib/inventoryCatalogMerge.js';
+import { countCheckedToday } from '../../lib/stockCheck.js';
+import StockCheckButton from './StockCheckButton.jsx';
 import ProductThumb from '../products/ProductThumb';
 import EmptyState from '../shared/EmptyState.jsx';
 import Hint from '../shared/Hint.jsx';
@@ -69,14 +71,13 @@ function VariantActionsMenu({
   onClose,
   onAdjust,
   onConfigure,
-  onRequestCheck,
 }) {
   const run = (action) => {
     onClose();
     action?.(variant);
   };
 
-  const hasItems = Boolean(onRequestCheck || onAdjust || onConfigure);
+  const hasItems = Boolean(onAdjust || onConfigure);
   if (!hasItems) return null;
 
   return (
@@ -97,11 +98,6 @@ function VariantActionsMenu({
       </button>
       {isOpen ? (
         <DropdownMenuPanel onClick={(e) => e.stopPropagation()}>
-          {onRequestCheck ? (
-            <DropdownMenuItem onClick={() => run(onRequestCheck)}>
-              Registrar conferência
-            </DropdownMenuItem>
-          ) : null}
           {onAdjust ? (
             <DropdownMenuItem onClick={() => run(onAdjust)}>Ajustar saldo</DropdownMenuItem>
           ) : null}
@@ -198,7 +194,6 @@ function RowPrimaryActions({
   onMenuToggle,
   onMenuClose,
   onRegisterEntry,
-  onRequestCheck,
   onAdjustItem,
   onConfigureItem,
 }) {
@@ -218,7 +213,6 @@ function RowPrimaryActions({
         isOpen={menuOpen}
         onToggle={onMenuToggle}
         onClose={onMenuClose}
-        onRequestCheck={onRequestCheck}
         onAdjust={onAdjustItem}
         onConfigure={onConfigureItem}
       />
@@ -233,7 +227,8 @@ export default function InventoryBalanceView({
   highlightItemId = '',
   onRefresh,
   onRegisterEntry,
-  onRequestCheck,
+  onToggleCheck,
+  checkPendingIds,
   onConfigureItem,
   onAdjustItem,
 }) {
@@ -274,6 +269,11 @@ export default function InventoryBalanceView({
         forSaleOnly,
       }),
     [parentRows, search, categoryFilter, statusFilter, forSaleOnly]
+  );
+
+  const checkProgress = useMemo(
+    () => countCheckedToday(filtered.flatMap((row) => row.variants || [])),
+    [filtered]
   );
 
   const showSizeColumn = useMemo(
@@ -334,6 +334,11 @@ export default function InventoryBalanceView({
       <div className="flex justify-between items-center gap-2 mb-2 inventory-balance-toolbar">
         <h2 className="navi-section-heading" style={{ margin: 0 }}>Saldo atual</h2>
         <div className="flex gap-2 items-center inventory-balance-toolbar__controls">
+          {checkProgress.total > 0 ? (
+            <span className="text-small text-muted" role="status">
+              {checkProgress.checked} de {checkProgress.total} conferidos hoje
+            </span>
+          ) : null}
           <button type="button" className="btn-outline navi-btn--toolbar" onClick={() => void onRefresh()} disabled={loading}>
             {loading ? 'Atualizando…' : 'Atualizar'}
           </button>
@@ -389,7 +394,7 @@ export default function InventoryBalanceView({
         </div>
 
         {loading && items.length === 0 ? (
-          <PageSkeleton variant="table" rows={6} columns={6} />
+          <PageSkeleton variant="table" rows={6} columns={7} />
         ) : filtered.length === 0 ? (
           <EmptyState
             variant="compact"
@@ -415,6 +420,7 @@ export default function InventoryBalanceView({
                   <col className="inventory-table__col-qty" />
                   <col className="inventory-table__col-min" />
                   <col className="inventory-table__col-status" />
+                  <col className="inventory-table__col-check" />
                   <col className="inventory-table__col-actions" />
                 </colgroup>
                 <thead>
@@ -446,6 +452,12 @@ export default function InventoryBalanceView({
                           position="top"
                         />
                       </span>
+                    </th>
+                    <th
+                      className="inventory-table__th inventory-table__check"
+                      title="Marque quando o saldo bater com a contagem. Vale para hoje; clique de novo para desfazer. Não altera o saldo."
+                    >
+                      Conferido
                     </th>
                     <th className="inventory-table__actions-head" aria-label="Ações" />
                   </tr>
@@ -545,6 +557,14 @@ export default function InventoryBalanceView({
                               onRegisterEntry={solo ? onRegisterEntry : undefined}
                             />
                           </td>
+                          <td className="inventory-table__check">
+                            <StockCheckButton
+                              variants={variants}
+                              label={parent.nome}
+                              pendingIds={checkPendingIds}
+                              onToggle={onToggleCheck}
+                            />
+                          </td>
                           <td className="inventory-table__actions" onClick={(e) => e.stopPropagation()}>
                             {solo ? (
                               <RowPrimaryActions
@@ -557,7 +577,6 @@ export default function InventoryBalanceView({
                                 }
                                 onMenuClose={() => setVariantMenuId(null)}
                                 onRegisterEntry={onRegisterEntry}
-                                onRequestCheck={onRequestCheck}
                                 onAdjustItem={onAdjustItem}
                                 onConfigureItem={onConfigureItem}
                               />
@@ -637,6 +656,14 @@ export default function InventoryBalanceView({
                                       onRegisterEntry={onRegisterEntry}
                                     />
                                   </td>
+                                  <td className="inventory-table__check">
+                                    <StockCheckButton
+                                      variants={[v]}
+                                      label={`${parent.nome} ${sizeLabel}`}
+                                      pendingIds={checkPendingIds}
+                                      onToggle={onToggleCheck}
+                                    />
+                                  </td>
                                   <td className="inventory-table__actions" onClick={(e) => e.stopPropagation()}>
                                     <RowPrimaryActions
                                       variant={v}
@@ -646,7 +673,6 @@ export default function InventoryBalanceView({
                                       }
                                       onMenuClose={() => setVariantMenuId(null)}
                                       onRegisterEntry={onRegisterEntry}
-                                      onRequestCheck={onRequestCheck}
                                       onAdjustItem={onAdjustItem}
                                       onConfigureItem={onConfigureItem}
                                     />
@@ -732,6 +758,12 @@ export default function InventoryBalanceView({
                           />
                         </div>
                       </div>
+                      <StockCheckButton
+                        variants={variants}
+                        label={parent.nome}
+                        pendingIds={checkPendingIds}
+                        onToggle={onToggleCheck}
+                      />
                     </div>
                     {solo ? (
                       <div className="navi-mobile-card__actions inventory-mobile-card__actions">
@@ -753,7 +785,6 @@ export default function InventoryBalanceView({
                             )
                           }
                           onClose={() => setVariantMenuId(null)}
-                          onRequestCheck={onRequestCheck}
                           onAdjust={onAdjustItem}
                           onConfigure={onConfigureItem}
                         />
@@ -788,6 +819,12 @@ export default function InventoryBalanceView({
                                 />
                               </div>
                               <div className="inventory-mobile-variant__actions">
+                                <StockCheckButton
+                                  variants={[v]}
+                                  label={`${parent.nome} ${variantSizeLabel(v)}`}
+                                  pendingIds={checkPendingIds}
+                                  onToggle={onToggleCheck}
+                                />
                                 <button
                                   type="button"
                                   className="inventory-icon-btn"
@@ -804,7 +841,6 @@ export default function InventoryBalanceView({
                                     setVariantMenuId((id) => (id === `m-${v.id}` ? null : `m-${v.id}`))
                                   }
                                   onClose={() => setVariantMenuId(null)}
-                                  onRequestCheck={onRequestCheck}
                                   onAdjust={onAdjustItem}
                                   onConfigure={onConfigureItem}
                                 />

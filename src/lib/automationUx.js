@@ -14,6 +14,9 @@ export const AUTOMATION_SKIP_REASONS = {
   send_failed: 'Falha ao enviar',
 };
 
+/** Decisões deliberadas da academia: não viram aviso a cada ação. */
+const SILENT_SKIP_REASONS = new Set(['inactive', 'delayed', 'whatsapp_paused']);
+
 /**
  * @typedef {{ status: 'sent'|'skipped'|'failed'; automationKey: string; reason?: string; channel?: string; scheduledAt?: string }} AutomationOutcome
  */
@@ -85,7 +88,7 @@ export function buildAutomationFeedbackToasts(immediate = [], scheduled = []) {
     } else if (o.status === 'failed') {
       const why = AUTOMATION_SKIP_REASONS[o.reason] || o.reason || 'Falha ao enviar';
       toasts.push({ type: 'warning', message: `${name}: ${why}` });
-    } else if (o.status === 'skipped' && o.reason && o.reason !== 'inactive' && o.reason !== 'delayed') {
+    } else if (o.status === 'skipped' && o.reason && !SILENT_SKIP_REASONS.has(o.reason)) {
       const why = AUTOMATION_SKIP_REASONS[o.reason] || o.reason;
       toasts.push({ type: 'info', message: `${name} não enviada — ${why}` });
     }
@@ -134,6 +137,7 @@ export function computeAutomationReadiness({
   templatesMap,
   waConnected,
   waOfflineUi = false,
+  waPaused = false,
   waStatusChecked = true,
   hasZapsterInstance,
 }) {
@@ -147,7 +151,9 @@ export function computeAutomationReadiness({
   );
 
   let zapsterLabel = 'Conecte o WhatsApp no Agente IA';
-  if (zapsterOk) {
+  if (waPaused) {
+    zapsterLabel = 'WhatsApp pausado — nenhum gatilho é enviado';
+  } else if (zapsterOk) {
     zapsterLabel = 'WhatsApp conectado';
   } else if (zapsterPartial) {
     zapsterLabel = 'WhatsApp desconectado — reconecte no Agente IA';

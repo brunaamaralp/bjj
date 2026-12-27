@@ -8,7 +8,7 @@
 | **rotas** | `/integracoes?tab=whatsapp` (conexão), `/agente-ia` (config + ativação), `/agente-ia?setup=1` (handoff) |
 | **pré-requisitos** | Integração Zapster; papel com `canViewAgentSettings` |
 | **status** | revisado (código) |
-| **última revisão** | 2026-06-18 |
+| **última revisão** | 2026-12-27 |
 | **validação** | [VALIDATION.md](../VALIDATION.md) |
 
 **Specs relacionadas:** [2026-06-17-agente-ia-config-ux-evolucao-PRODUCT.md](../../superpowers/specs/2026-06-17-agente-ia-config-ux-evolucao-PRODUCT.md) (UX painel config — P0) · [2026-06-18-whatsapp-integracoes-agente-handoff-PRODUCT.md](../../superpowers/specs/2026-06-18-whatsapp-integracoes-agente-handoff-PRODUCT.md) (Integrações ↔ Agente IA)
@@ -152,6 +152,25 @@ Onboarding: member sem `canConfigureAgenteIa` recebe toast ao clicar passos IA/W
 
 ---
 
+## Modo «WhatsApp pausado»
+
+O **owner** pausa e reativa em `/integracoes?tab=whatsapp` (`WhatsAppPauseControl`). Funciona sem token da Zapster.
+
+| Área | Enquanto pausado |
+|---|---|
+| Automações, aniversário, retenção, cobranças, avisos ao dono, assistente | Não enviam nada |
+| Automação agendada que vence na pausa | Descartada; não sai atrasada na reativação |
+| Inbox e modelos enviados por uma pessoa | Texto abre em `wa.me` para concluir; mídia e agendamento recusados |
+| Conversas recebidas | Continuam sendo gravadas se o número seguir conectado na Zapster |
+| Telas | Aviso em Integrações, Inbox, Mensagens automáticas e Agente IA; sem chamadas a `/api/zapster/instances` |
+
+Estado em `academies.modules` (`whatsappPaused`, `whatsappResumedAt`), alterado só por `POST /api/academy/settings` com `whatsapp_paused`. Regras: `lib/whatsappPause.js`. Mensagens já agendadas na Zapster não são canceladas pela pausa.
+
+- [ ] Owner: pausar → avisos aparecem e o console não mostra 503 da Zapster
+- [ ] Owner: reativar → gatilhos ligados voltam; vencidos na pausa não saem
+
+---
+
 ## Variações e atalhos
 
 - **Onboarding:** `connect_whatsapp` → `/integracoes?tab=whatsapp`; `setup_ai` → `/agente-ia?setup=1` (bloqueado até WA conectado)
@@ -164,6 +183,7 @@ Onboarding: member sem `canConfigureAgenteIa` recebe toast ao clicar passos IA/W
 
 | Data | Autor | Mudança |
 |---|---|---|
+| 2026-12-27 | — | Modo «WhatsApp pausado» em Integrações |
 | 2026-06-18 | — | WA em Integrações; handoff; sidebar Conectar WhatsApp; onboarding guard |
 | 2026-06-17 | — | P2: ConfirmDialog ativar/pausar, chip no PageHeader, toast IA off |
 | 2026-06-17 | — | P1 UX: badges canônicos, banners consolidados, SettingRow shared, testes |

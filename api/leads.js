@@ -5,6 +5,7 @@ import {
 } from '../lib/server/academyDocumentPermissions.js';
 import { buildCanonicalLeadPayload } from '../src/lib/leadDocumentFields.js';
 import { sendZapsterText } from '../lib/server/zapsterSend.js';
+import { isWhatsappPaused } from '../lib/whatsappPause.js';
 import {
   BIRTHDAY_CRON_DEFAULT_TEXT,
   applyWhatsappTemplatePlaceholders,
@@ -161,6 +162,7 @@ async function runBirthdayCron() {
 
   for (const academy of academies) {
     if (!isBirthdayCronEnabled(academy)) continue;
+    if (isWhatsappPaused(academy)) continue;
 
     const inst = zapsterInstanceFromAcademy(academy);
     if (!inst) {
