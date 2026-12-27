@@ -235,6 +235,16 @@
   width: 110px;
 }
 
+.inventory-table__col-check {
+  width: 112px;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .inventory-table .inventory-table__col-cat {
+    display: none;
+  }
+}
+
 .inventory-table__col-actions {
   width: 64px;
 }
@@ -636,6 +646,60 @@
 .inventory-icon-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.inventory-table .inventory-table__check {
+  text-align: center;
+}
+
+.inventory-check-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 6px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.inventory-check-btn > svg {
+  opacity: 0.25;
+}
+
+.inventory-check-btn:hover:not(:disabled) {
+  border-color: var(--success);
+}
+
+.inventory-check-btn--partial {
+  border-color: var(--success);
+  color: var(--success-text);
+}
+
+.inventory-check-btn--done {
+  border-color: var(--success);
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.inventory-check-btn--done > svg {
+  opacity: 1;
+}
+
+.inventory-check-btn:disabled {
+  cursor: progress;
+}
+
+.inventory-mobile-card__main > .inventory-check-btn,
+.inventory-mobile-variant__actions > .inventory-check-btn {
+  min-width: 44px;
+  height: 44px;
 }
 
 .inventory-row--critical {

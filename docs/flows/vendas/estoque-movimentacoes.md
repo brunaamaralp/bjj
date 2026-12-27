@@ -8,7 +8,7 @@
 | **rotas** | `/loja?tab=estoque`, `/loja?tab=estoque&subtab=saldo|movimentos`, `?item=` |
 | **pré-requisitos** | Módulo `inventory` ativo; produtos cadastrados |
 | **status** | revisado (código) |
-| **última revisão** | 2026-06-25 |
+| **última revisão** | 2026-12-27 |
 | **validação** | [VALIDATION.md](../VALIDATION.md) |
 
 **Specs relacionadas:** [2026-06-25-entrada-estoque-correcao-vinculo-caixa-PRODUCT.md](../superpowers/specs/2026-06-25-entrada-estoque-correcao-vinculo-caixa-PRODUCT.md)
@@ -52,7 +52,7 @@ flowchart TD
 | 3 | Inventário | **Registrar entrada** | `InventoryEntryModal` | `inventoryMove` tipo entrada |
 | 4 | Entrada | Com financeiro | Custo + conta | Toast «Entrada e despesa no Caixa» |
 | 5 | Inventário | **Ajustar** | `InventoryAdjustModal` | `adjustStock` |
-| 6 | Inventário | **Conferir** | `InventoryCheckModal` | `checkItem` |
+| 6 | Inventário | Coluna **Conferido** | `StockCheckButton` | Um toque marca/desfaz (`checkItem`), sem modal; no produto com vários tamanhos marca todos; contador «X de Y conferidos hoje» |
 | 7 | Inventário | **Configurar item** | Mínimo, unidade, notas | `updateItem` |
 | 8 | `&subtab=movimentos` | `InventoryMovesPanel` | Histórico + nova movimentação | Abas Histórico / Nova movimentação |
 | 8b | Histórico | `InventoryMovesHistory` | Ver movimentos + link Caixa | Badge «No Caixa» → `/financeiro?tab=movimentacoes&tx=` |
@@ -91,7 +91,7 @@ Sem `inventory`, a aba **Estoque** não aparece no hub Loja (`Inventory` retorna
 7. [ ] Histórico destaca divergência estoque × Caixa (banner âmbar)
 8. [ ] Corrigir quantidade com snapshot WAC restaura custo médio quando saldo volta ao anterior
 9. [ ] Ajuste positivo/negativo com mensagem `formatAdjustToast`
-10. [ ] Conferência registra sem alterar saldo (conforme regra `checkItem`)
+10. [ ] Check de conferência marca na hora, permanece após recarregar, desfaz com novo clique e não altera saldo
 11. [ ] Venda no PDV decrementa estoque (integração cross-fluxo)
 12. [ ] `first_stock_entry` onboarding auto-done quando qty > 0
 13. [ ] Legacy `/estoque` → `/loja?tab=estoque`
@@ -151,5 +151,6 @@ Sem `inventory`, a aba **Estoque** não aparece no hub Loja (`Inventory` retorna
 
 | Data | Autor | Mudança |
 |---|---|---|
+| 2026-12-27 | — | Conferência em um toque; corrige erro 500 com variantes |
 | 2026-06-25 | — | Fase 3: WAC snapshot, backfill, hints, banner inconsistência |
 | 2026-06-15 | — | Criação Fase 4 |

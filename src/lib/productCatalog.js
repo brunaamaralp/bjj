@@ -199,6 +199,8 @@ export function mapVariantDoc(doc, parent) {
     supplier: String(doc.supplier || '').trim(),
     notes: String(doc.notes || '').trim(),
     last_updated: doc.last_updated || doc.$updatedAt || '',
+    // undefined quando o atributo não existe na coleção (ver inventoryHandler).
+    last_checked: doc.last_checked === undefined ? undefined : doc.last_checked || '',
     display_label: variantDisplayLabel(parentName, { size, color }),
   };
   return row;
