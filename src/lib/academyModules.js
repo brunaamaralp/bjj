@@ -4,6 +4,7 @@ export const DEFAULT_ACADEMY_MODULES = Object.freeze({
   inventory: false,
   finance: false,
   aiEnabled: true,
+  whatsappPaused: false,
 });
 
 /**
@@ -20,6 +21,7 @@ export function normalizeAcademyModules(raw) {
     inventory: mods.inventory === true,
     finance: mods.finance === true,
     aiEnabled,
+    whatsappPaused: mods.whatsappPaused === true,
   };
 }
 

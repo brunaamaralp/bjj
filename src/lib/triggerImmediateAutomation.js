@@ -1,4 +1,5 @@
 import { sendWhatsappTemplateOutbound } from './outboundWhatsappTemplate';
+import { useLeadStore } from '../store/useLeadStore.js';
 import { parseAutomationsConfig } from '../../lib/automationCore.js';
 
 /**
@@ -8,6 +9,9 @@ export async function triggerImmediateAutomation(
   key,
   { lead, academyId, waOutbound, academyRaw, permissionContext, createdBy }
 ) {
+  if (useLeadStore.getState().modules?.whatsappPaused === true) {
+    return { status: 'skipped', automationKey: key, reason: 'whatsapp_paused' };
+  }
   const config = parseAutomationsConfig(academyRaw)?.[key];
   if (!config?.active) {
     return { status: 'skipped', automationKey: key, reason: 'inactive' };

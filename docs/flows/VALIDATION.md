@@ -2,6 +2,7 @@
 
 Validação estática (código + testes Vitest). Checklists manuais em staging ainda pendentes onde indicado.
 
+- 2026-12-27: modo «WhatsApp pausado» em Integrações; fluxo [agente-ia-whatsapp.md](atendimento/agente-ia-whatsapp.md).
 - 2026-09-22: trancamento de matrícula também para plano **semestral** (45 dias / ciclo ~182 dias) ([2026-09-22-trancamento-plano-semestral-design.md](../superpowers/specs/2026-09-22-trancamento-plano-semestral-design.md)); fluxo [aluno-perfil-presenca.md](crm/aluno-perfil-presenca.md).
 - 2026-10-28: trancamento liberado para **qualquer plano** (mensal e indefinidos usam cota anual de 90 dias); fluxo [aluno-perfil-presenca.md](crm/aluno-perfil-presenca.md).
 - 2026-09-10: vários instrutores por aula na confirmação da Recepção (1 professor + N instrutores; cada um +1 no relatório) ([2026-09-10-multi-instrutores-aula-design.md](../superpowers/specs/2026-09-10-multi-instrutores-aula-design.md)); fluxo [hoje-dashboard.md](crm/hoje-dashboard.md).

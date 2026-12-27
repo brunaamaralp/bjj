@@ -55,6 +55,7 @@ export function useProfileInboxComposer({
 }) {
   const toast = useToast();
   const terms = useTerms();
+  const waPaused = useLeadStore((s) => s.modules?.whatsappPaused === true);
   const aiModuleEnabled = useLeadStore((s) => s.modules?.aiEnabled !== false);
   const { agentIaActive } = useInboxDeferredBoot(academyId);
 
@@ -395,6 +396,8 @@ export function useProfileInboxComposer({
     composerDisabled: !waConnected,
     composerPlaceholder: waConnected
       ? 'Digite uma mensagem…'
-      : 'Conecte o WhatsApp para enviar mensagens',
+      : waPaused
+        ? 'WhatsApp pausado no sistema'
+        : 'Conecte o WhatsApp para enviar mensagens',
   };
 }

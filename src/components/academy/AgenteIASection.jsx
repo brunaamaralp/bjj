@@ -14,6 +14,7 @@ import { friendlyError } from '../../lib/errorMessages.js';
 import { useTerms, contactLabelSingular } from '../../lib/terminology.js';
 import ConfirmDialog from '../shared/ConfirmDialog.jsx';
 import StatusBanner from '../shared/StatusBanner.jsx';
+import WhatsAppPausedBanner from '../shared/WhatsAppPausedBanner.jsx';
 import ModalShell from '../shared/ModalShell.jsx';
 import PageHeader from '../layout/PageHeader.jsx';
 import AgentIASidePanel from './AgentIASidePanel.jsx';
@@ -627,7 +628,7 @@ const AgenteIASection = ({ academyId, role, academyDoc, showPageHeader = true })
     const waPhoneDisplay = formatWaPhoneDisplay(zap.waInfo?.phone);
 
     const setupProgress = useMemo(() => {
-        const waDone = isWaSetupStepDone({
+        const waDone = zap.waPaused || isWaSetupStepDone({
             waConnected: zap.waConnected,
             waStatus: zap.waStatus,
             instanceId: zap.waInfo?.instance_id,
@@ -642,7 +643,7 @@ const AgenteIASection = ({ academyId, role, academyDoc, showPageHeader = true })
             statusLine = 'Conectado, mas atendimento pausado';
         }
         return { waDone, configDone, activeDone, currentStep, statusLine };
-    }, [zap.waConnected, zap.waStatus, zap.waInfo?.instance_id, promptConfigurado, iaAtiva]);
+    }, [zap.waPaused, zap.waConnected, zap.waStatus, zap.waInfo?.instance_id, promptConfigurado, iaAtiva]);
 
     useEffect(() => {
         if (setupIntentHandledRef.current) return;
@@ -930,6 +931,7 @@ const AgenteIASection = ({ academyId, role, academyDoc, showPageHeader = true })
                 />
             ) : null}
             <section className="empresa-section animate-in" style={{ animationDelay: '0.05s', display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <WhatsAppPausedBanner message="O assistente não responde a ninguém até a reativação." />
             {settingsLoadError ? (
                 <StatusBanner
                     variant="error"

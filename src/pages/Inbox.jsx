@@ -16,6 +16,7 @@ import { useLeadStore } from '../store/useLeadStore';
 import { useStudentStore } from '../store/useStudentStore';
 import { useUserRole } from '../lib/useUserRole';
 import { useTerms, contactLabelSingular } from '../lib/terminology.js';
+import WhatsAppPausedBanner from '../components/shared/WhatsAppPausedBanner.jsx';
 import { useZapsterWhatsAppConnection } from '../hooks/useZapsterWhatsAppConnection';
 import {
   isWhatsAppIntegrationConnected,
@@ -1498,6 +1499,8 @@ export default function Inbox() {
         error={error}
         listCapped={listCapped}
       />
+
+      <WhatsAppPausedBanner message="Ao enviar um texto, ele abre no seu WhatsApp para você concluir." />
 
       <div className="inbox-body-grow">
 

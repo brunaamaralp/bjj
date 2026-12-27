@@ -16,6 +16,7 @@ import {
 import { AGENTE_IA_SETUP_PATH, buildAgentIaSetupPath } from '../../lib/agentIaRoutes.js';
 import ConfirmDialog from '../shared/ConfirmDialog.jsx';
 import StatusBanner from '../shared/StatusBanner.jsx';
+import WhatsAppPauseControl from './WhatsAppPauseControl.jsx';
 import WhatsAppSetupStepper from './WhatsAppSetupStepper.jsx';
 import { buildWaAgentJourneyProgress, isWaSetupStepDone } from '../../lib/waSetupProgress.js';
 import '../academy/agent-ia.css';
@@ -354,6 +355,10 @@ export default function WhatsAppConnectionPanel({ academyId, isOwner }) {
     .filter(Boolean)
     .join(' ');
 
+  if (zap.waPaused) {
+    return <WhatsAppPauseControl academyId={academyId} isOwner={isOwner} />;
+  }
+
   return (
     <>
       <div className={cardClass}>
@@ -644,6 +649,7 @@ export default function WhatsAppConnectionPanel({ academyId, isOwner }) {
       </div>
 
       {renderOwnerMaintenance()}
+      <WhatsAppPauseControl academyId={academyId} isOwner={isOwner} />
 
       <ConfirmDialog
         open={Boolean(waConfirm)}
