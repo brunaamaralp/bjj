@@ -8,7 +8,7 @@
 | **rotas** | `/loja?tab=produtos`, `/loja?tab=aluguel`, `/loja?tab=produtos&import=1`, `?edit=`, `?duplicate=` |
 | **pré-requisitos** | Módulo `sales` ou `inventory` ativo |
 | **status** | revisado (código) |
-| **última revisão** | 2026-06-15 |
+| **última revisão** | 2026-12-27 |
 | **validação** | [VALIDATION.md](../VALIDATION.md) |
 
 **Specs relacionadas:** [2026-07-16-loja-aba-aluguel-PRODUCT.md](../../superpowers/specs/2026-07-16-loja-aba-aluguel-PRODUCT.md) · catálogo pai/variante em `productCatalog.js`
@@ -53,6 +53,7 @@ flowchart TD
 | 2 | Produtos | **Novo produto** | Abrir modal passo 1 | `ProductFormModal` criação |
 | 3 | Modal | Dados básicos | Nome, preço, categoria, imagem | `createProduct` via `/api/products` |
 | 4 | Modal | Passo variantes | Tamanhos/cores, SKU | `saveProductVariants` |
+| 4b | Modal (edição) | `ProductFormModal` | **Salvar e ir para tamanhos** | Passo 1 grava os dados do produto (toast "Produto atualizado"); no passo 2 o botão é **Concluir** sem mudanças e **Salvar alterações** com mudanças |
 | 5 | Lista | Expandir pai | Ver variantes | Árvore pai → filhos |
 | 6 | Lista | Menu ⋯ | Duplicar / excluir / tamanhos | `ProductDeleteDialog` se houver vendas |
 | 7 | `?edit=<id>` | Deep link | Editar produto/variante | Modal abre no passo correto |
@@ -92,6 +93,9 @@ flowchart TD
 10. [ ] Onboarding `first_product` auto-done ao criar primeiro produto
 11. [ ] Trocar academia → catálogo isolado por tenant
 12. [ ] `refreshStockStores` após save sincroniza estoque/vendas
+13. [ ] Editar só o preço do pai → passo 2 mostra **Concluir** habilitado e fecha o modal
+14. [ ] Durante o envio o botão mostra **Salvando…** e ignora clique repetido
+15. [ ] Novo tamanho na edição entra com o saldo inicial informado
 
 ### Estados de erro conhecidos
 
@@ -150,3 +154,4 @@ flowchart TD
 | Data | Autor | Mudança |
 |---|---|---|
 | 2026-06-15 | — | Criação Fase 4 |
+| 2026-12-27 | — | Botão do passo 2 na edição (Concluir / Salvar alterações) e estado de envio |

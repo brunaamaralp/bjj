@@ -523,7 +523,7 @@ export default function Products({ catalogScope = LOJA_PRODUCT_SCOPES.PRODUCTS }
       } else {
         addToast({ type: 'success', message: `${savedN} variante(s) salva(s)` });
         closeModal();
-        await refreshStockStores();
+        refreshStockStores().catch(() => {});
       }
       return result;
     }
@@ -534,6 +534,7 @@ export default function Products({ catalogScope = LOJA_PRODUCT_SCOPES.PRODUCTS }
         addToast({ type: 'error', message: useProductsStore.getState().error || 'Erro ao salvar produto' });
         return { ok: false };
       }
+      addToast({ type: 'success', message: 'Produto atualizado' });
       return { ok: true };
     }
 
@@ -547,7 +548,7 @@ export default function Products({ catalogScope = LOJA_PRODUCT_SCOPES.PRODUCTS }
       message: isEdit ? 'Produto atualizado' : modalMode === 'duplicate' ? 'Produto duplicado' : 'Produto criado',
     });
     closeModal();
-    await refreshStockStores();
+    refreshStockStores().catch(() => {});
     return { ok: true };
   };
 
